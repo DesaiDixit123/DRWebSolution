@@ -1624,8 +1624,13 @@ background-color: transparent;
 .flapt-sidenav {
   position: relative;
   z-index: 1;
-  overflow-y: scroll;
+  overflow-y: auto;
   overflow-x: hidden;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.flapt-sidenav::-webkit-scrollbar {
+  display: none;
 }
 
 .flapt-page-content {

@@ -3,13 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>D & R Codex - Admin Login</title>
 
-    <title>D & R Web Solution</title>
-
-    <link rel="icon" href="{{ asset('Admin/img/core-img/favicon.ico') }}">
-    <link rel="stylesheet" href="{{ asset('Admin/css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('Admin/css/animate.css') }}">
-    <link rel="stylesheet" href="{{ asset('Admin/style.css') }}">
+    <link rel="icon" href="{{ asset('AdminCss/img/core-img/favicon.ico') }}">
+    <link rel="stylesheet" href="{{ asset('AdminCss/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('AdminCss/css/animate.css') }}">
+    <link rel="stylesheet" href="{{ asset('AdminCss/style.css') }}">
 </head>
 
 <body class="login-area">
@@ -67,7 +66,7 @@
                                 @endif
 
                                 <!-- Login Form -->
-                                <form method="POST" >
+                                <form method="POST" action="{{ route('admin.login.submit') }}">
                                     @csrf
                                     <div class="form-group mb-3">
                                         <label class="text-muted" for="emailaddress">Email address</label>
@@ -85,6 +84,10 @@
                                 </form>
                                 <!-- End Login Form -->
 
+                                <div class="text-center mt-3">
+                                    <a href="{{ route('admin.register') }}">Don't have an account? Register</a>
+                                </div>
+
                             </div>
                         </div>
                     </div>
@@ -95,12 +98,12 @@
     </div>
     <!-- Page Wrapper Area End -->
 
-    <script src="{{ asset('Admin/js/jquery.min.js') }}"></script>
-    <script src="{{ asset('Admin/js/bootstrap.bundle.min.js') }}"></script>
-    <script src="{{ asset('Admin/js/default-assets/setting.js') }}"></script>
-    <script src="{{ asset('Admin/js/default-assets/scrool-bar.js') }}"></script>
-    <script src="{{ asset('Admin/js/todo-list.js') }}"></script>
-    <script src="{{ asset('Admin/js/default-assets/active.js') }}"></script>
+    <script src="{{ asset('AdminCss/js/jquery.min.js') }}"></script>
+    <script src="{{ asset('AdminCss/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('AdminCss/js/default-assets/setting.js') }}"></script>
+    <script src="{{ asset('AdminCss/js/default-assets/scrool-bar.js') }}"></script>
+    <script src="{{ asset('AdminCss/js/todo-list.js') }}"></script>
+    <script src="{{ asset('AdminCss/js/default-assets/active.js') }}"></script>
 
 </body>
 </html>

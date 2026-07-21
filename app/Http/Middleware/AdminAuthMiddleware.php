@@ -5,7 +5,8 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Illuminate\Support\Facades\Auth; 
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
 class AdminAuthMiddleware
 {
     /**
@@ -13,12 +14,13 @@ class AdminAuthMiddleware
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-   public function handle($request, Closure $next)
+    public function handle(Request $request, Closure $next)
     {
-        if (!Auth::check()) {
-            return redirect('/admin-login'); 
+        if (!Auth::guard('admin')->check()) {
+            return redirect('/admin-login')->with('error', 'Please login first.');
         }
 
-        return $next($request); 
+        return $next($request);
     }
+
 }
