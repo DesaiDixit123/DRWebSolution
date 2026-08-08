@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Insights — DnrCodex')
+@section('title', 'Blogs — DnrCodex')
 
 @section('content')
 
@@ -97,7 +97,7 @@
         <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-4"
              style="border:1px solid rgba(63,63,70,0.6); border-radius:9999px; background:rgba(9,9,11,0.4); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.2em; color:#71717a;">
             <span style="width:6px;height:6px;border-radius:50%;background:#52525b;display:inline-block;"></span>
-            Insights & Leadership
+            Blogs & Leadership
         </div>
         <h1 style="font-size:clamp(2.8rem,6vw,4.8rem); font-weight:600; color:#fff; line-height:1.05; font-family:'Cormorant Garamond',serif; margin-bottom:1.2rem; letter-spacing:-0.01em;">
             Minds & <span style="color:#71717a; font-style:italic; font-weight:400;">Articles</span>
@@ -106,7 +106,7 @@
             Our daily engineering insights, design principles, and technical guides.
         </p>
         <div class="hero-bc" style="font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase;">
-            <a href="{{ url('/') }}">Home</a><span>/</span><span style="color:#71717a;">Insights</span>
+            <a href="{{ url('/') }}">Home</a><span>/</span><span style="color:#71717a;">Blogs</span>
         </div>
     </div>
 </section>

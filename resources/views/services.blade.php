@@ -283,7 +283,7 @@
                             Service
                         </div>
                         <h3 class="service-card-title">{{ $service->service_name }}</h3>
-                        <p class="service-card-desc">{{ Str::limit($service->description, 110) }}</p>
+                        <p class="service-card-desc">{{ Str::limit($service->description, 240) }}</p>
                         <a href="{{ route('servicesFront.show', $service->id) }}" class="service-card-link">
                             Explore Service
                             <i class="fas fa-arrow-right" style="font-size:9px;"></i>
@@ -323,9 +323,9 @@
                     Get In Touch <i class="fas fa-arrow-right" style="font-size:9px;"></i>
                 </a>
                 <a href="{{ url('/projects') }}"
-                   style="display:inline-flex;align-items:center;gap:8px;padding:11px 26px;background:transparent;color:#71717a;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;border-radius:9999px;text-decoration:none;border:1px solid rgba(63,63,70,0.7);transition:all 0.2s;"
-                   onmouseover="this.style.borderColor='rgba(161,161,170,0.4)';this.style.color='#fff'"
-                   onmouseout="this.style.borderColor='rgba(63,63,70,0.7)';this.style.color='#71717a'">
+                   style="display:inline-flex;align-items:center;gap:8px;padding:11px 26px;background:transparent;color:#e4e4e7;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;border-radius:9999px;text-decoration:none;border:1px solid rgba(161,161,170,0.6);transition:all 0.2s;"
+                   onmouseover="this.style.borderColor='#ffffff';this.style.color='#fff'"
+                   onmouseout="this.style.borderColor='rgba(161,161,170,0.6)';this.style.color='#e4e4e7'">
                     View Our Work
                 </a>
             </div>

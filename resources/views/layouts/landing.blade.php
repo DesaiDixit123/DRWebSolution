@@ -238,8 +238,8 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ url('/projects') }}" class="{{ Request::is('projects') ? 'text-white' : 'text-zinc-400' }} hover:text-white font-semibold text-xs tracking-wider uppercase transition-colors">Projects</a>
-            <a href="{{ url('/insights') }}" class="{{ Request::is('insights') || Request::is('insights/*') ? 'text-white' : 'text-zinc-400' }} hover:text-white font-semibold text-xs tracking-wider uppercase transition-colors">Insights</a>
+            <a href="{{ url('/projects') }}" class="{{ Request::is('projects') ? 'text-white' : 'text-zinc-400' }} hover:text-white font-semibold text-xs tracking-wider uppercase transition-colors">Portfolio</a>
+            <a href="{{ url('/insights') }}" class="{{ Request::is('insights') || Request::is('insights/*') ? 'text-white' : 'text-zinc-400' }} hover:text-white font-semibold text-xs tracking-wider uppercase transition-colors">Blogs</a>
             <a href="{{ url('/hiring') }}" class="{{ Request::is('hiring') ? 'text-white' : 'text-zinc-400' }} hover:text-white font-semibold text-xs tracking-wider uppercase transition-colors">Hiring</a>
         </nav>
 
@@ -284,8 +284,8 @@
                 </div>
             </div>
         </div>
-        <a href="{{ url('/projects') }}" onclick="toggleMobileMenu()" class="hover:text-white transition-colors">Projects</a>
-        <a href="{{ url('/insights') }}" onclick="toggleMobileMenu()" class="hover:text-white transition-colors">Insights</a>
+        <a href="{{ url('/projects') }}" onclick="toggleMobileMenu()" class="hover:text-white transition-colors">Portfolio</a>
+        <a href="{{ url('/insights') }}" onclick="toggleMobileMenu()" class="hover:text-white transition-colors">Blogs</a>
         <a href="{{ url('/hiring') }}" onclick="toggleMobileMenu()" class="hover:text-white transition-colors">Hiring</a>
     </div>
 
@@ -425,6 +425,12 @@
         gsap.registerPlugin(ScrollTrigger);
     </script>
     
+    <!-- Scalelot-style Custom Magnetic Cursor -->
+    @include('partials.cursor')
+
+    <!-- Resend.com-style Interactive Spotlight & Glow -->
+    @include('partials.spotlight')
+
     @stack('scripts')
 </body>
 </html>

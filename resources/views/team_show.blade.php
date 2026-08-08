@@ -101,7 +101,7 @@
         {{-- Breadcrumb --}}
         <div class="hero-bc mb-4" style="font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase;">
             <a href="{{ url('/') }}">Home</a><span>/</span>
-            <a href="{{ route('insights.index') }}">Insights</a><span>/</span>
+            <a href="{{ route('insights.index') }}">Blogs</a><span>/</span>
             <span style="color:#71717a;">{{ $member->name }}</span>
         </div>
 

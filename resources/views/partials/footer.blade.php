@@ -128,7 +128,7 @@
                     <a href="" class="mb-2 text-dark"><i class="fas fa-angle-right text-secondary me-2"></i>Our
                         Services</a>
                     <a href="" class="mb-2 text-dark"><i class="fas fa-angle-right text-secondary me-2"></i>Our
-                        Projects</a>
+                        Portfolio</a>
                     <a href="" class="mb-2 text-dark"><i class="fas fa-angle-right text-secondary me-2"></i>Latest
                         Blog</a>
                 </div>

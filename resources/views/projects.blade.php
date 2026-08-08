@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Projects — DnrCodex')
+@section('title', 'Portfolio — DnrCodex')
 
 @section('content')
 
@@ -173,13 +173,13 @@
             Selected Works
         </div>
         <h1 style="font-size:clamp(2.8rem,6vw,4.8rem); font-weight:600; color:#fff; line-height:1.05; font-family:'Cormorant Garamond',serif; margin-bottom:1.2rem; letter-spacing:-0.01em;">
-            Our <span style="color:#71717a; font-style:italic; font-weight:400;">Projects</span>
+            Our <span style="color:#71717a; font-style:italic; font-weight:400;">Portfolio</span>
         </h1>
         <p style="font-size:1rem; color:#52525b; max-width:480px; margin:0 auto 2.5rem; line-height:1.7;">
             A curated showcase of digital products we've engineered — from nimble startups to enterprise-scale platforms.
         </p>
         <div class="hero-bc" style="font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase;">
-            <a href="{{ url('/') }}">Home</a><span>/</span><span style="color:#71717a;">Projects</span>
+            <a href="{{ url('/') }}">Home</a><span>/</span><span style="color:#71717a;">Portfolio</span>
         </div>
     </div>
 </section>

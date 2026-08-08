@@ -76,7 +76,7 @@
         {{-- Breadcrumb --}}
         <div class="hero-bc mb-4" style="font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase;">
             <a href="{{ url('/') }}">Home</a><span>/</span>
-            <a href="{{ route('insights.index') }}">Insights</a><span>/</span>
+            <a href="{{ route('insights.index') }}">Blogs</a><span>/</span>
             <span style="color:#71717a;">Article</span>
         </div>
 
@@ -119,7 +119,7 @@
                     <p style="font-size:1.15rem; font-style:italic; color:#71717a; font-family:'Cormorant Garamond',serif; line-height:1.6; margin:0;">
                         "Excellence is not a singular act, but a habit. We are what we repeatedly build."
                     </p>
-                    <span style="display:block; margin-top:0.6rem; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#3f3f46;">— DNRODEX INSIGHTS</span>
+                    <span style="display:block; margin-top:0.6rem; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#3f3f46;">— DNRODEX BLOGS</span>
                 </div>
             </div>
 

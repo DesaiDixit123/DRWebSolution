@@ -1,3 +1,14 @@
+<!-- Top Scroll Progress Bar -->
+<div id="scroll-progress" style="position: fixed; top: 0; left: 0; height: 2px; background: linear-gradient(90deg, #71717a, #ffffff, #71717a); z-index: 9999999; width: 0%; transition: width 0.05s linear;"></div>
+<script>
+    window.addEventListener('scroll', () => {
+        const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = totalHeight > 0 ? (window.scrollY / totalHeight) * 100 : 0;
+        const progressBar = document.getElementById('scroll-progress');
+        if (progressBar) progressBar.style.width = progress + '%';
+    });
+</script>
+
 <style>
     .navBgColor {
         background-color: #f4f4f4 !important;
@@ -149,7 +160,7 @@
                     <a href="/" class="nav-item nav-link active text-secondary">Home</a>
                     <a href="about" class="nav-item nav-link">About</a>
                     <a href="{{ route("servicesFrontend.index") }}" class="nav-item nav-link">Services</a>
-                    <a href="projects" class="nav-item nav-link">Projects</a>
+                    <a href="projects" class="nav-item nav-link">Portfolio</a>
                     <div class="nav-item dropdown">
                         <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
                         <div class="dropdown-menu rounded">

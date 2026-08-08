@@ -41,15 +41,15 @@
     .stat-pill .label  { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: #52525b; text-align: center; }
 
     /* ── Feature checklist items ── */
-    .check-item { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 0.85rem; }
+    .check-item { display: flex; align-items: center; gap: 14px; margin-bottom: 1rem; }
     .check-icon {
-        width: 20px; height: 20px; min-width: 20px; border-radius: 50%;
-        border: 1px solid rgba(63,63,70,0.7);
-        background: rgba(39,39,42,0.5);
+        width: 24px; height: 24px; min-width: 24px; border-radius: 50%;
+        border: 1px solid rgba(161,161,170,0.4);
+        background: #18181b;
         display: flex; align-items: center; justify-content: center;
-        margin-top: 2px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.5);
     }
-    .check-icon i { font-size: 8px; color: #a1a1aa; }
+    .check-icon i { font-size: 10px; color: #ffffff !important; font-weight: 900; }
 
     /* ── Team cards ── */
     .team-card {
@@ -214,30 +214,31 @@
                 </p>
 
                 {{-- Checklist --}}
-                <div class="mb-4">
+                <div class="mb-5">
                     <div class="check-item">
                         <div class="check-icon"><i class="fas fa-check"></i></div>
-                        <span style="color:#a1a1aa; font-size:0.85rem;">Full-stack web &amp; mobile development with modern frameworks</span>
+                        <span style="color:#e4e4e7; font-size:0.9rem; font-weight:500;">Full-stack web &amp; mobile development with modern frameworks</span>
                     </div>
                     <div class="check-item">
                         <div class="check-icon"><i class="fas fa-check"></i></div>
-                        <span style="color:#a1a1aa; font-size:0.85rem;">Cloud-native architecture on AWS, GCP &amp; Azure</span>
+                        <span style="color:#e4e4e7; font-size:0.9rem; font-weight:500;">Cloud-native architecture on AWS, GCP &amp; Azure</span>
                     </div>
                     <div class="check-item">
                         <div class="check-icon"><i class="fas fa-check"></i></div>
-                        <span style="color:#a1a1aa; font-size:0.85rem;">Premium UI/UX design with pixel-perfect delivery</span>
+                        <span style="color:#e4e4e7; font-size:0.9rem; font-weight:500;">Premium UI/UX design with pixel-perfect delivery</span>
                     </div>
                     <div class="check-item">
                         <div class="check-icon"><i class="fas fa-check"></i></div>
-                        <span style="color:#a1a1aa; font-size:0.85rem;">Dedicated support &amp; ongoing product evolution</span>
+                        <span style="color:#e4e4e7; font-size:0.9rem; font-weight:500;">Dedicated support &amp; ongoing product evolution</span>
                     </div>
                 </div>
 
                 <a href="{{ url('/contact') }}"
-                   style="display:inline-flex;align-items:center;gap:8px;padding:11px 26px;background:#fff;color:#000;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;border-radius:9999px;text-decoration:none;transition:background 0.2s;"
+                   style="display:inline-flex;align-items:center;gap:10px;padding:14px 30px;background:#ffffff;color:#000000 !important;font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:0.12em;border-radius:9999px;text-decoration:none;transition:all 0.2s;box-shadow:0 4px 20px rgba(255,255,255,0.15);"
                    onmouseover="this.style.background='#e4e4e7'"
-                   onmouseout="this.style.background='#fff'">
-                    Start a Project <i class="fas fa-arrow-right" style="font-size:9px;"></i>
+                   onmouseout="this.style.background='#ffffff'">
+                    <span style="color:#000000 !important; font-weight:800;">Start a Project</span>
+                    <i class="fas fa-arrow-right" style="font-size:10px; color:#000000 !important;"></i>
                 </a>
             </div>
         </div>
