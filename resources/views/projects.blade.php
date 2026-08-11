@@ -235,7 +235,7 @@
                         <span class="project-tag">Web Development</span>
                         <h3 class="project-title">Enterprise SaaS Dashboard Platform</h3>
                         <p class="project-desc">A full-scale analytics dashboard for enterprise operations — built with React, Laravel, and real-time WebSocket data streams.</p>
-                        <a href="{{ route('projects.show', 1) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
+                        <a href="{{ route('projectsFrontend.show', 1) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
                     </div>
                 </div>
             </div>
@@ -249,7 +249,7 @@
                         <span class="project-tag">Mobile App</span>
                         <h3 class="project-title">FinTech Mobile Banking App</h3>
                         <p class="project-desc">Cross-platform Flutter app with biometric auth, real-time transactions, and AI-driven spending insights.</p>
-                        <a href="{{ route('projects.show', 2) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
+                        <a href="{{ route('projectsFrontend.show', 2) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
                     </div>
                 </div>
             </div>
@@ -267,7 +267,7 @@
                         <span class="project-tag">Cybersecurity</span>
                         <h3 class="project-title">Zero-Trust Security Framework</h3>
                         <p class="project-desc">End-to-end cybersecurity audit and implementation of zero-trust architecture for a fintech client.</p>
-                        <a href="{{ route('projects.show', 3) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
+                        <a href="{{ route('projectsFrontend.show', 3) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
                     </div>
                 </div>
             </div>
@@ -281,7 +281,7 @@
                         <span class="project-tag">E-commerce</span>
                         <h3 class="project-title">Multi-Vendor Marketplace Platform</h3>
                         <p class="project-desc">Scalable Laravel + Vue.js marketplace supporting 500+ vendors with real-time inventory and payment processing.</p>
-                        <a href="{{ route('projects.show', 4) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
+                        <a href="{{ route('projectsFrontend.show', 4) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
                     </div>
                 </div>
             </div>
@@ -295,7 +295,7 @@
                         <span class="project-tag">Digital Marketing</span>
                         <h3 class="project-title">AI-Driven SEO & Analytics Suite</h3>
                         <p class="project-desc">Custom marketing automation platform with AI content suggestions, keyword tracking, and real-time campaign analytics.</p>
-                        <a href="{{ route('projects.show', 5) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
+                        <a href="{{ route('projectsFrontend.show', 5) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
                     </div>
                 </div>
             </div>
@@ -309,7 +309,7 @@
                         <span class="project-tag">UI/UX Design</span>
                         <h3 class="project-title">Healthcare Portal Redesign</h3>
                         <p class="project-desc">Complete redesign of a patient-doctor portal — improving task completion rates by 67% through research-led UX.</p>
-                        <a href="{{ route('projects.show', 6) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
+                        <a href="{{ route('projectsFrontend.show', 6) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
                     </div>
                 </div>
             </div>
@@ -323,7 +323,7 @@
                         <span class="project-tag">Cloud & DevOps</span>
                         <h3 class="project-title">AWS Microservices Migration</h3>
                         <p class="project-desc">Migrated a monolithic legacy system to 22 containerised microservices on AWS ECS — reducing infra costs by 40%.</p>
-                        <a href="{{ route('projects.show', 7) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
+                        <a href="{{ route('projectsFrontend.show', 7) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
                     </div>
                 </div>
             </div>
@@ -337,7 +337,7 @@
                         <span class="project-tag">SEO & Growth</span>
                         <h3 class="project-title">Organic Growth Engine</h3>
                         <p class="project-desc">Full-funnel SEO strategy with technical audits, content architecture, and link building — grew traffic 310% in 6 months.</p>
-                        <a href="{{ route('projects.show', 8) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
+                        <a href="{{ route('projectsFrontend.show', 8) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
                     </div>
                 </div>
             </div>

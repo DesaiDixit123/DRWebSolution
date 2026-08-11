@@ -384,7 +384,7 @@
     <div style="max-width: 1200px; margin: 0 auto;">
         
         <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1.5rem;">
-            <a href="{{ route('projects.index') }}" style="color:#52525b; text-decoration:none;">Portfolio</a>
+            <a href="{{ route('projectsFrontend.index') }}" style="color:#52525b; text-decoration:none;">Portfolio</a>
             <span style="color:#3f3f46; margin:0 8px;">/</span>
             <span style="color:#71717a;">{{ $project->tag }}</span>
         </div>
@@ -879,7 +879,7 @@
         <div class="row g-4">
             @foreach($others as $other)
                 <div class="col-12 col-md-4">
-                    <a href="{{ route('projects.show', $other['id']) }}" class="related-card">
+                    <a href="{{ route('projectsFrontend.show', $other['id']) }}" class="related-card">
                         <img src="{{ $other['image'] }}" alt="{{ $other['title'] }}" class="related-img">
                         <div class="related-body">
                             <span class="related-tag">{{ $other['tag'] }}</span>
