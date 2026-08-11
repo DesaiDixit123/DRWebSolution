@@ -5,8 +5,8 @@
 @section('content')
 
 @php
-    if ($service->image && file_exists(public_path('storage/' . $service->image))) {
-        $serviceImg = asset('storage/' . $service->image);
+    if ($service->image && file_exists(public_path($service->image))) {
+        $serviceImg = asset($service->image);
     } else {
         $name = strtolower($service->service_name ?? '');
         if (str_contains($name, 'web') || str_contains($name, 'laravel') || str_contains($name, 'php') || str_contains($name, 'frontend')) {

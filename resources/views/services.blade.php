@@ -255,7 +255,9 @@
                 ];
 
                 $name = strtolower($service->service_name ?? '');
-                if (str_contains($name, 'web') || str_contains($name, 'website') || str_contains($name, 'html') || str_contains($name, 'static') || str_contains($name, 'laravel') || str_contains($name, 'php') || str_contains($name, 'frontend') || str_contains($name, 'backend')) {
+                if ($service->image) {
+                    $themeImg = asset($service->image);
+                } elseif (str_contains($name, 'web') || str_contains($name, 'website') || str_contains($name, 'html') || str_contains($name, 'static') || str_contains($name, 'laravel') || str_contains($name, 'php') || str_contains($name, 'frontend') || str_contains($name, 'backend')) {
                     $themeImg = asset('images/services/web_dev.jpg');
                 } elseif (str_contains($name, 'mobile') || str_contains($name, 'app') || str_contains($name, 'android') || str_contains($name, 'ios') || str_contains($name, 'flutter') || str_contains($name, 'react native')) {
                     $themeImg = asset('images/services/mobile_app.jpg');

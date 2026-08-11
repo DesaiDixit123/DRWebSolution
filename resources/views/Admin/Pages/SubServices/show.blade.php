@@ -46,7 +46,7 @@
                         @if($subservice->image)
                             <div class="mt-4">
                                 <span class="fw-bold text-muted d-block mb-2">Image:</span>
-                                <img src="{{ asset('storage/' . $subservice->image) }}" class="img-fluid w-100 rounded shadow-sm">
+                                <img src="{{ asset($subservice->image) }}" class="img-fluid w-100 rounded shadow-sm">
                             </div>
                         @endif
 
@@ -54,7 +54,7 @@
 
                     <!-- Footer -->
                     <div class="card-footer bg-light rounded-bottom-4 text-end">
-                        <a href="{{ route('subservices.create') }}" class="btn btn-outline-secondary px-4">Back</a>
+                        <a href="{{ route('subservices.index') }}" class="btn btn-outline-secondary px-4">Back</a>
                     </div>
                 </div>
             </div>

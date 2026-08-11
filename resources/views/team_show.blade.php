@@ -81,7 +81,7 @@
         'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=700&q=80',
     ];
     if ($member->image) {
-        $photo = asset('storage/' . $member->image);
+        $photo = asset($member->image);
     } elseif (isset($portraits[$member->id])) {
         $photo = $portraits[$member->id];
     } else {

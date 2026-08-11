@@ -156,7 +156,7 @@
                         @if($blog->teamMember)
                         @php
                             $authorPhoto = $blog->teamMember->image 
-                                ? asset('storage/' . $blog->teamMember->image) 
+                                ? asset($blog->teamMember->image) 
                                 : ($portraits[$blog->teamMember->id] ?? $portraitPool[$i % count($portraitPool)]);
                         @endphp
                         <div class="mb-3 d-flex align-items-center justify-content-between" style="position:relative; z-index:2; border-top: 1px solid rgba(39,39,42,0.4); padding-top:12px; margin-top:auto;">

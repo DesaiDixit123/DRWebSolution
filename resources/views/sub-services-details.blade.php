@@ -10,7 +10,7 @@
                 @if($subservices->image)
                     <div class="col-md-5">
                         <div class="main-service-img-wrapper">
-                            <img src="{{ asset('storage/' . $subservices->image) }}" class="img-fluid main-service-img"
+                            <img src="{{ asset($subservices->image) }}" class="img-fluid main-service-img"
                                 alt="{{ $subservices->service_name }}">
                         </div>
                     </div>
