@@ -158,6 +158,9 @@
     .hero-bc a { color: #52525b; text-decoration: none; font-weight: 600; }
     .hero-bc a:hover { color: #a1a1aa; }
     .hero-bc span { color: #3f3f46; margin: 0 10px; }
+    .portfolio-item {
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
 </style>
 
 {{-- ═══════════════════════════════════════
@@ -215,133 +218,105 @@
             </div>
             <!-- Filter pills -->
             <div class="d-flex flex-wrap gap-2">
-                <button class="filter-btn active">All</button>
-                <button class="filter-btn">Web Dev</button>
-                <button class="filter-btn">Mobile</button>
-                <button class="filter-btn">Design</button>
-                <button class="filter-btn">Marketing</button>
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="web">Web Dev</button>
+                <button class="filter-btn" data-filter="mobile">Mobile</button>
+                <button class="filter-btn" data-filter="design">Design</button>
+                <button class="filter-btn" data-filter="marketing">Marketing</button>
             </div>
         </div>
 
-        <!-- Featured Row -->
-        <div class="row g-4 mb-4">
-            <div class="col-12 col-lg-7">
-                <div class="project-card project-card-featured h-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=900&q=80"
-                             alt="Web Design Project" class="project-card-img">
-                    </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">Web Development</span>
-                        <h3 class="project-title">Enterprise SaaS Dashboard Platform</h3>
-                        <p class="project-desc">A full-scale analytics dashboard for enterprise operations — built with React, Laravel, and real-time WebSocket data streams.</p>
-                        <a href="{{ route('projectsFrontend.show', 1) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-lg-5 d-flex">
-                <div class="project-card project-card-fill w-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=700&q=80"
-                             alt="Mobile App" class="project-card-img">
-                    </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">Mobile App</span>
-                        <h3 class="project-title">FinTech Mobile Banking App</h3>
-                        <p class="project-desc">Cross-platform Flutter app with biometric auth, real-time transactions, and AI-driven spending insights.</p>
-                        <a href="{{ route('projectsFrontend.show', 2) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @php
+            $featured1 = $projects->first();
+            $featured2 = $projects->skip(1)->first();
+            $gridProjects = $projects->skip(2);
 
-        <!-- Standard 3-col Grid -->
-        <div class="row g-4">
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="project-card h-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?w=700&q=80"
-                             alt="Cybersecurity" class="project-card-img">
-                    </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">Cybersecurity</span>
-                        <h3 class="project-title">Zero-Trust Security Framework</h3>
-                        <p class="project-desc">End-to-end cybersecurity audit and implementation of zero-trust architecture for a fintech client.</p>
-                        <a href="{{ route('projectsFrontend.show', 3) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
+            if (!function_exists('getFilterClass')) {
+                function getFilterClass($tag) {
+                    $tag = strtolower($tag ?? '');
+                    if (str_contains($tag, 'web') || str_contains($tag, 'laravel') || str_contains($tag, 'e-commerce') || str_contains($tag, 'commerce') || str_contains($tag, 'saas')) {
+                        return 'web';
+                    } elseif (str_contains($tag, 'mobile') || str_contains($tag, 'app') || str_contains($tag, 'flutter')) {
+                        return 'mobile';
+                    } elseif (str_contains($tag, 'design') || str_contains($tag, 'ui') || str_contains($tag, 'ux') || str_contains($tag, 'figma')) {
+                        return 'design';
+                    } elseif (str_contains($tag, 'marketing') || str_contains($tag, 'seo') || str_contains($tag, 'growth')) {
+                        return 'marketing';
+                    }
+                    return 'web';
+                }
+            }
+        @endphp
+
+        @if($projects->isEmpty())
+            <div class="text-center py-5">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-full bg-zinc-900 border border-zinc-800 text-zinc-500 mb-4" style="width: 64px; height: 64px;">
+                    <i class="fas fa-folder-open text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2 font-heading">No Projects Found</h3>
+                <p class="text-zinc-500 text-sm max-w-md mx-auto leading-relaxed">We are currently updating our portfolio with our latest works. Please check back later or contact us to learn more.</p>
+            </div>
+        @else
+            <!-- Featured Row -->
+            <div class="row g-4 mb-4">
+                @if($featured1)
+                @php $f1Filter = getFilterClass($featured1->tag); @endphp
+                <div class="col-12 col-lg-7 portfolio-item" data-category="{{ $f1Filter }}">
+                    <div class="project-card project-card-featured h-100">
+                        <div class="project-img-wrap">
+                            <img src="{{ $featured1->image }}"
+                                 alt="{{ $featured1->title }}" class="project-card-img">
+                        </div>
+                        <div class="project-card-body">
+                            <span class="project-tag">{{ $featured1->tag }}</span>
+                            <h3 class="project-title">{{ $featured1->title }}</h3>
+                            <p class="project-desc">{{ $featured1->description }}</p>
+                            <a href="{{ route('projectsFrontend.show', $featured1->id) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="project-card h-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=700&q=80"
-                             alt="E-commerce" class="project-card-img">
-                    </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">E-commerce</span>
-                        <h3 class="project-title">Multi-Vendor Marketplace Platform</h3>
-                        <p class="project-desc">Scalable Laravel + Vue.js marketplace supporting 500+ vendors with real-time inventory and payment processing.</p>
-                        <a href="{{ route('projectsFrontend.show', 4) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="project-card h-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=700&q=80"
-                             alt="Digital Marketing" class="project-card-img">
-                    </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">Digital Marketing</span>
-                        <h3 class="project-title">AI-Driven SEO & Analytics Suite</h3>
-                        <p class="project-desc">Custom marketing automation platform with AI content suggestions, keyword tracking, and real-time campaign analytics.</p>
-                        <a href="{{ route('projectsFrontend.show', 5) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
+                @endif
+
+                @if($featured2)
+                @php $f2Filter = getFilterClass($featured2->tag); @endphp
+                <div class="col-12 col-lg-5 d-flex portfolio-item" data-category="{{ $f2Filter }}">
+                    <div class="project-card project-card-fill w-100">
+                        <div class="project-img-wrap">
+                            <img src="{{ $featured2->image }}"
+                                 alt="{{ $featured2->title }}" class="project-card-img">
+                        </div>
+                        <div class="project-card-body">
+                            <span class="project-tag">{{ $featured2->tag }}</span>
+                            <h3 class="project-title">{{ $featured2->title }}</h3>
+                            <p class="project-desc">{{ $featured2->description }}</p>
+                            <a href="{{ route('projectsFrontend.show', $featured2->id) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
+                        </div>
                     </div>
                 </div>
+                @endif
             </div>
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="project-card h-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&q=80"
-                             alt="UI Design" class="project-card-img">
-                    </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">UI/UX Design</span>
-                        <h3 class="project-title">Healthcare Portal Redesign</h3>
-                        <p class="project-desc">Complete redesign of a patient-doctor portal — improving task completion rates by 67% through research-led UX.</p>
-                        <a href="{{ route('projectsFrontend.show', 6) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
+
+            <!-- Standard 3-col Grid -->
+            <div class="row g-4">
+                @foreach($gridProjects as $project)
+                @php $pFilter = getFilterClass($project->tag); @endphp
+                <div class="col-12 col-md-6 col-lg-4 portfolio-item" data-category="{{ $pFilter }}">
+                    <div class="project-card h-100">
+                        <div class="project-img-wrap">
+                            <img src="{{ $project->image }}"
+                                 alt="{{ $project->title }}" class="project-card-img">
+                        </div>
+                        <div class="project-card-body">
+                            <span class="project-tag">{{ $project->tag }}</span>
+                            <h3 class="project-title">{{ $project->title }}</h3>
+                            <p class="project-desc">{{ $project->description }}</p>
+                            <a href="{{ route('projectsFrontend.show', $project->id) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
+                        </div>
                     </div>
                 </div>
+                @endforeach
             </div>
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="project-card h-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=700&q=80"
-                             alt="Cloud" class="project-card-img">
-                    </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">Cloud & DevOps</span>
-                        <h3 class="project-title">AWS Microservices Migration</h3>
-                        <p class="project-desc">Migrated a monolithic legacy system to 22 containerised microservices on AWS ECS — reducing infra costs by 40%.</p>
-                        <a href="{{ route('projectsFrontend.show', 7) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="project-card h-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1559028012-481c04fa702d?w=700&q=80"
-                             alt="Keyword Research" class="project-card-img">
-                    </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">SEO & Growth</span>
-                        <h3 class="project-title">Organic Growth Engine</h3>
-                        <p class="project-desc">Full-funnel SEO strategy with technical audits, content architecture, and link building — grew traffic 310% in 6 months.</p>
-                        <a href="{{ route('projectsFrontend.show', 8) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @endif
     </div>
 </section>
 
@@ -377,4 +352,37 @@
     </div>
 </section>
 
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const portfolioItems = document.querySelectorAll('.portfolio-item');
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const filterValue = btn.getAttribute('data-filter');
+
+            portfolioItems.forEach(item => {
+                const category = item.getAttribute('data-category');
+                
+                if (filterValue === 'all' || category === filterValue) {
+                    item.style.display = '';
+                    setTimeout(() => {
+                        item.style.opacity = '1';
+                        item.style.transform = 'scale(1)';
+                    }, 50);
+                } else {
+                    item.style.opacity = '0';
+                    item.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        item.style.display = 'none';
+                    }, 300);
+                }
+            });
+        });
+    });
+});
+</script>
 @endsection

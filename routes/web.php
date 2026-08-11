@@ -102,7 +102,7 @@ Route::get('/contact', function () { return view('contact'); });
 Route::get('/blog', function () { return view('blog'); });
 Route::get('/team', function () { return view('team'); });
 Route::get('/testimonials', function () { return view('testimonials'); });
-Route::get('/projects', function () { return view('projects'); })->name('projectsFrontend.index');
+Route::get('/projects', [\App\Http\Controllers\CompletedProjectController::class, 'frontendIndex'])->name('projectsFrontend.index');
 Route::get('/projects/{id}', [\App\Http\Controllers\CompletedProjectController::class, 'frontendShow'])->name('projectsFrontend.show');
 Route::get('/insights', [\App\Http\Controllers\BlogController::class, 'frontendIndex'])->name('insights.index');
 Route::get('/insights/{id}', [\App\Http\Controllers\BlogController::class, 'frontendShow'])->name('insights.show');

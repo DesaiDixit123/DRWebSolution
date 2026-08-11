@@ -37,7 +37,7 @@ class CompletedProject extends Model
 
     public function subService()
     {
-        return $this->belongsTo(SubService::class);
+        return $this->belongsTo(Subservice::class, 'sub_service_id');
     }
 
     public function client()
