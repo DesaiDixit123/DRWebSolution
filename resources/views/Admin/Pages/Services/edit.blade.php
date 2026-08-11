@@ -8,7 +8,7 @@
                     <div class="card-body">
                         <h4>Edit Service</h4>
 
-                        <form action="{{ route('services.update', $services->id) }}" method="POST"
+                        <form action="{{ route('services.update', $service->id) }}" method="POST"
                             enctype="multipart/form-data">
                             @csrf
                             @method('PUT')

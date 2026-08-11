@@ -24,8 +24,11 @@
       <div class="col-12">
         <div class="card">
           <div class="card-body">
-            <div class="card-title">
-              <h4>All SubService List</h4>
+            <div class="card-title d-flex align-items-center justify-content-between mb-4">
+              <h4 class="mb-0">All SubService List</h4>
+              <a href="{{ route('subservices.create') }}" class="btn btn-primary btn-sm px-3">
+                <i class="bx bx-plus me-1"></i> Add New Subservice
+              </a>
             </div>
 
             <table id="datatable" class="table table-bordered dt-responsive nowrap data-table-area">

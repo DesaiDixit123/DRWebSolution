@@ -36,8 +36,8 @@
                     <a href="javascript:void(0)"><i class="bx bx-wrench"></i><span>Services</span>
                         <i class="fa fa-angle-right"></i></a>
                     <ul class="treeview-menu">
-                        <li class="{{ request()->routeIs('services.index') ? 'active' : '' }}"><a href="{{ route('services.index') }}">Add New Service</a></li>
-                        <li class="{{ request()->routeIs('services.create') ? 'active' : '' }}"><a href="{{ route('services.create') }}">View All Services</a></li>
+                        <li class="{{ request()->routeIs('services.create') ? 'active' : '' }}"><a href="{{ route('services.create') }}">Add New Service</a></li>
+                        <li class="{{ request()->routeIs('services.index') ? 'active' : '' }}"><a href="{{ route('services.index') }}">View All Services</a></li>
                     </ul>
                 </li>
 
@@ -45,8 +45,8 @@
                     <a href="javascript:void(0)"><i class="bx bx-layer"></i><span>Subservices</span>
                         <i class="fa fa-angle-right"></i></a>
                     <ul class="treeview-menu">
-                        <li class="{{ request()->routeIs('subservices.index') ? 'active' : '' }}"><a href="{{ route('subservices.index') }}">Add New Subservice</a></li>
-                        <li class="{{ request()->routeIs('subservices.create') ? 'active' : '' }}"><a href="{{ route('subservices.create') }}">View All Subservices</a></li>
+                        <li class="{{ request()->routeIs('subservices.create') ? 'active' : '' }}"><a href="{{ route('subservices.create') }}">Add New Subservice</a></li>
+                        <li class="{{ request()->routeIs('subservices.index') ? 'active' : '' }}"><a href="{{ route('subservices.index') }}">View All Subservices</a></li>
                     </ul>
                 </li>
 

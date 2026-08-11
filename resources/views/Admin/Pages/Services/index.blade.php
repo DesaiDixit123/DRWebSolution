@@ -24,8 +24,11 @@
       <div class="col-12">
         <div class="card">
           <div class="card-body">
-            <div class="card-title">
-              <h4>All Service List</h4>
+            <div class="card-title d-flex align-items-center justify-content-between mb-4">
+              <h4 class="mb-0">All Service List</h4>
+              <a href="{{ route('services.create') }}" class="btn btn-primary btn-sm px-3">
+                <i class="bx bx-plus me-1"></i> Add New Service
+              </a>
             </div>
 
             <table id="datatable" class="table table-bordered dt-responsive nowrap data-table-area">
@@ -90,7 +93,7 @@
                   </tr>
                 @empty
                   <tr>
-                    <td colspan="5" class="text-center text-danger">🚫 No Services Found</td>
+                    <td colspan="7" class="text-center text-danger">🚫 No Services Found</td>
                   </tr>
                 @endforelse
               </tbody>
