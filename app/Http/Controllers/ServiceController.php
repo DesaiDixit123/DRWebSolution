@@ -69,7 +69,7 @@ class ServiceController extends Controller
             'price' => 'nullable|numeric|min:0',
             'icon' => 'nullable|string|max:100', // e.g., bx bx-home
             'status' => 'required|in:1,0',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:20480',
             'seo_title' => 'nullable|string|max:255',
             'seo_description' => 'nullable|string',
         ]);
@@ -89,14 +89,8 @@ class ServiceController extends Controller
         $service->order_index = $maxOrder ? $maxOrder + 1 : 0;
 
         if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $imageName = time() . "." . $image->getClientOriginalExtension();
-            $destinationPath = public_path('storage/services');
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0777, true);
-            }
-            $image->move($destinationPath, $imageName);
-            $service->image = 'storage/services/' . $imageName;
+            $path = $request->file('image')->store('services', 'public');
+            $service->image = 'storage/' . $path;
         }
 
         $service->save();
@@ -138,7 +132,7 @@ class ServiceController extends Controller
             'price' => 'nullable|numeric|min:0',
             'icon' => 'nullable|string|max:100',
             'status' => 'required|in:1,0',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:20480',
             'seo_title' => 'nullable|string|max:255',
             'seo_description' => 'nullable|string',
         ]);
@@ -162,18 +156,15 @@ class ServiceController extends Controller
 
         if ($request->hasFile('image')) {
             // Delete old image
-            if (!empty($service->image) && file_exists(public_path($service->image))) {
-                @unlink(public_path($service->image));
+            if (!empty($service->image)) {
+                $oldPath = str_replace('storage/', '', $service->image);
+                if (Storage::disk('public')->exists($oldPath)) {
+                    Storage::disk('public')->delete($oldPath);
+                }
             }
 
-            $image = $request->file('image');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
-            $destinationPath = public_path('storage/services');
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0777, true);
-            }
-            $image->move($destinationPath, $imageName);
-            $service->image = 'storage/services/' . $imageName;
+            $path = $request->file('image')->store('services', 'public');
+            $service->image = 'storage/' . $path;
         }
 
         $service->save();
@@ -187,8 +178,11 @@ class ServiceController extends Controller
     public function destroy($id)
     {
         $service = Services::findOrFail($id);
-        if (!empty($service->image) && file_exists(public_path($service->image))) {
-            @unlink(public_path($service->image));
+        if (!empty($service->image)) {
+            $oldPath = str_replace('storage/', '', $service->image);
+            if (Storage::disk('public')->exists($oldPath)) {
+                Storage::disk('public')->delete($oldPath);
+            }
         }
         $service->delete();
         

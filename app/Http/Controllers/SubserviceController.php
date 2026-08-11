@@ -31,7 +31,7 @@ class SubserviceController extends Controller
             'service_id' => 'required|exists:services,id',
             'subservice_name' => 'required|string|max:255',
             'slug' => 'nullable|string|max:255|unique:subservices,slug',
-            'image' => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
+            'image' => 'nullable|image|mimes:jpg,png,jpeg|max:20480',
             'description' => 'nullable|string',
             'price' => 'nullable|numeric|min:0',
             'status' => 'required|in:1,0',
@@ -54,14 +54,8 @@ class SubserviceController extends Controller
         $subservice->order_index = $maxOrder ? $maxOrder + 1 : 0;
 
         if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
-            $destinationPath = public_path('storage/subservices');
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0777, true);
-            }
-            $image->move($destinationPath, $imageName);
-            $subservice->image = 'storage/subservices/' . $imageName;
+            $path = $request->file('image')->store('subservices', 'public');
+            $subservice->image = 'storage/' . $path;
         }
 
         $subservice->save();
@@ -93,7 +87,7 @@ class SubserviceController extends Controller
             'description' => 'nullable|string',
             'price' => 'nullable|numeric|min:0',
             'status' => 'required|in:1,0',
-            'image' => 'nullable|image|max:2048',
+            'image' => 'nullable|image|max:20480',
             'seo_title' => 'nullable|string|max:255',
             'seo_description' => 'nullable|string',
         ]);
@@ -116,17 +110,16 @@ class SubserviceController extends Controller
         $subservice->seo_description = $request->seo_description;
 
         if ($request->hasFile('image')) {
-            if (!empty($subservice->image) && file_exists(public_path($subservice->image))) {
-                @unlink(public_path($subservice->image));
+            // Delete old image
+            if (!empty($subservice->image)) {
+                $oldPath = str_replace('storage/', '', $subservice->image);
+                if (Storage::disk('public')->exists($oldPath)) {
+                    Storage::disk('public')->delete($oldPath);
+                }
             }
-            $image = $request->file('image');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
-            $destinationPath = public_path('storage/subservices');
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0777, true);
-            }
-            $image->move($destinationPath, $imageName);
-            $subservice->image = 'storage/subservices/' . $imageName;
+
+            $path = $request->file('image')->store('subservices', 'public');
+            $subservice->image = 'storage/' . $path;
         }
 
         $subservice->save();
@@ -137,8 +130,11 @@ class SubserviceController extends Controller
     public function destroy($id)
     {
         $subservice = Subservice::findOrFail($id);
-        if (!empty($subservice->image) && file_exists(public_path($subservice->image))) {
-            @unlink(public_path($subservice->image));
+        if (!empty($subservice->image)) {
+            $oldPath = str_replace('storage/', '', $subservice->image);
+            if (Storage::disk('public')->exists($oldPath)) {
+                Storage::disk('public')->delete($oldPath);
+            }
         }
         $subservice->delete();
         return redirect()->route('subservices.index')->with('success', 'Subservice deleted successfully');
