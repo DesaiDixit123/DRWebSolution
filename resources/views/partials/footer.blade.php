@@ -103,8 +103,8 @@
     <div class="container pt-5 pb-4">
         <div class="row g-5">
             <div class="col-lg-3 col-md-6">
-                <a href="index.html">
-                    <img src="{{ asset('AdminCss/img/logo/D&RCODEX.png') }}?v=2" alt="" class="logo">
+                <a href="/">
+                    <img src="{{ asset('AdminCss/img/logo/logo.svg') }}?v=3" alt="DnrCodex Logo" class="logo" onerror="this.onerror=null; this.src='{{ asset('AdminCss/img/logo/D&RCODEX.png') }}?v=3';">
                 </a>
                 <p class="mt-4 text-dark">D&RCODEX is a leading IT solutions provider, delivering innovative and reliable services to clients worldwide.</p>
                 <div class="d-flex hightech-link">

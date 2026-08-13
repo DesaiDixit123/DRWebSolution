@@ -10,7 +10,8 @@
   <title>D & R CODEX</title>
 
   <!-- Favicon -->
-    <link rel="icon" href="{{ asset('AdminCss/img/core-img/favicon.ico') }}">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=3">
+    <link rel="shortcut icon" href="{{ asset('AdminCss/img/core-img/favicon.ico') }}?v=3">
     <link rel="stylesheet" href="{{ asset('AdminCss/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('AdminCss/css/animate.css') }}">
     <link rel="stylesheet" href="{{ asset('AdminCss/icss/introjs.min.css') }}">

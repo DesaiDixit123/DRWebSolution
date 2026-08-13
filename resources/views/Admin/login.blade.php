@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>D & R Codex - Admin Login</title>
 
-    <link rel="icon" href="{{ asset('AdminCss/img/core-img/favicon.ico') }}">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=3">
+    <link rel="shortcut icon" href="{{ asset('AdminCss/img/core-img/favicon.ico') }}?v=3">
     <link rel="stylesheet" href="{{ asset('AdminCss/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('AdminCss/css/animate.css') }}">
     <link rel="stylesheet" href="{{ asset('AdminCss/style.css') }}">

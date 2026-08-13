@@ -150,7 +150,7 @@
 <div class="container-fluid navBgColor"> <!-- ✅ navBgColor added here -->
     <div class="container-fluid">
         <nav class="navbar navbar-dark navbar-expand-lg py-0">
-            <img src="{{ asset('AdminCss/img/logo/D&RCODEX.png') }}?v=2" alt="" class="logo">
+            <img src="{{ asset('AdminCss/img/logo/logo.svg') }}?v=3" alt="DnrCodex Logo" class="logo" onerror="this.onerror=null; this.src='{{ asset('AdminCss/img/logo/D&RCODEX.png') }}?v=3';">
             <button type="button" class="navbar-toggler me-0" data-bs-toggle="collapse"
                 data-bs-target="#navbarCollapse">
                 <span class="navbar-toggler-icon"></span>

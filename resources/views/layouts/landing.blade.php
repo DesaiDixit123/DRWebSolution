@@ -7,6 +7,12 @@
 
     <title>@yield('title', 'HighTech - IT Solutions')</title>
 
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}?v=3">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon.png') }}?v=3">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=3">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}?v=3">
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -162,9 +168,9 @@
     <!-- Header Navigation Container -->
     <header class="fixed top-10 left-0 right-0 z-50 px-6 md:px-12 flex justify-between items-center pointer-events-none">
         <!-- Global Left: Logo -->
-        <div class="pointer-events-auto ml-[5%]">
+        <div class="pointer-events-auto ml-[3%] md:ml-[5%] transition-transform hover:scale-105 duration-300">
             <a href="{{ url('/') }}" class="flex items-center">
-                <img src="{{ asset('AdminCss/img/logo/D&RCODEX.png') }}?v=2" alt="DnrCodex Logo" class="h-9 w-auto object-contain">
+                <img src="{{ asset('AdminCss/img/logo/logo.svg') }}?v=3" alt="DnrCodex Logo" class="h-12 sm:h-14 md:h-16 w-auto object-contain drop-shadow-[0_2px_12px_rgba(56,189,248,0.3)]" onerror="this.onerror=null; this.src='{{ asset('AdminCss/img/logo/D&RCODEX.png') }}?v=3';">
             </a>
         </div>
 
@@ -339,7 +345,7 @@
                 <!-- Branding -->
                 <div>
                     <a href="{{ url('/') }}" class="flex items-center mb-6">
-                        <img src="{{ asset('AdminCss/img/logo/D&RCODEX.png') }}?v=2" alt="DnrCodex Logo" class="h-9 w-auto object-contain">
+                        <img src="{{ asset('AdminCss/img/logo/logo.svg') }}?v=3" alt="DnrCodex Logo" class="h-12 w-auto object-contain" onerror="this.onerror=null; this.src='{{ asset('AdminCss/img/logo/D&RCODEX.png') }}?v=3';">
                     </a>
                     <p class="text-zinc-500 leading-relaxed mb-6 text-sm">
                         Empowering businesses with cutting-edge digital solutions. We build experiences that drive growth and innovation.
