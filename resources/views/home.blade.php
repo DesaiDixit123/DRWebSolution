@@ -108,8 +108,8 @@
         <div class="absolute inset-0 bg-gradient-to-t from-[#121214] via-transparent to-[#121214]/80"></div>
         
         <!-- Center/Right soft glow -->
-        <div class="absolute top-[20%] right-[-10%] w-[550px] h-[550px] bg-zinc-800/10 rounded-full blur-[140px] pointer-events-none"></div>
-        <div class="absolute bottom-[-10%] left-[-10%] w-[450px] h-[450px] bg-zinc-900/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="hidden sm:block absolute top-[20%] right-0 w-[300px] sm:w-[550px] h-[300px] sm:h-[550px] bg-zinc-800/10 rounded-full blur-[140px] pointer-events-none"></div>
+        <div class="hidden sm:block absolute bottom-[-10%] left-0 w-[300px] sm:w-[450px] h-[300px] sm:h-[450px] bg-zinc-900/10 rounded-full blur-[120px] pointer-events-none"></div>
     </div>
 
     <div class="container mx-auto px-4 z-10 relative">
@@ -580,8 +580,8 @@
     <div class="container mx-auto px-4">
         <div class="relative bg-zinc-950 border border-zinc-900 rounded-xl p-12 md:p-24 overflow-hidden">
             <!-- Glow elements -->
-            <div class="absolute top-0 right-0 w-[450px] h-[450px] bg-zinc-800/10 rounded-full blur-[110px] -translate-y-1/2 translate-x-1/2"></div>
-            <div class="absolute bottom-0 left-0 w-[350px] h-[350px] bg-zinc-900/10 rounded-full blur-[90px] translate-y-1/2 -translate-x-1/2"></div>
+            <div class="hidden sm:block absolute top-0 right-0 w-[450px] h-[450px] bg-zinc-800/10 rounded-full blur-[110px] -translate-y-1/2 translate-x-1/2"></div>
+            <div class="hidden sm:block absolute bottom-0 left-0 w-[350px] h-[350px] bg-zinc-900/10 rounded-full blur-[90px] translate-y-1/2 -translate-x-1/2"></div>
             
             <div class="relative z-10 flex flex-col items-center text-center max-w-3xl mx-auto">
                 <div class="px-4 py-1.5 rounded-full border border-zinc-800 bg-zinc-950/40 text-zinc-400 font-bold text-[10px] uppercase tracking-widest mb-6 font-heading" data-aos="fade-up">

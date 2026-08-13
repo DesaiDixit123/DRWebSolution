@@ -37,9 +37,12 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
-        html {
+        html, body {
             scrollbar-width: none !important;
             -ms-overflow-style: none !important;
+            overflow-x: hidden !important;
+            max-width: 100vw !important;
+            width: 100% !important;
         }
         ::-webkit-scrollbar {
             display: none !important;
@@ -51,14 +54,22 @@
         }
         /* Global Header & Navbar Consistency Overrides */
         header.fixed {
-            top: 2.5rem !important; /* top-10 */
-            padding-left: 1.5rem !important; /* px-6 */
-            padding-right: 1.5rem !important;
+            top: 0.75rem !important;
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
         }
         @media (min-width: 768px) {
             header.fixed {
+                top: 2.5rem !important; /* top-10 */
                 padding-left: 3rem !important; /* px-12 */
                 padding-right: 3rem !important;
+            }
+        }
+        @media (max-width: 480px) {
+            .navbar-contact-btn {
+                padding: 7px 12px !important;
+                font-size: 8.5px !important;
+                letter-spacing: 0.05em !important;
             }
         }
         #navbar {
@@ -205,9 +216,9 @@
     <!-- Header Navigation Container -->
     <header class="fixed top-10 left-0 right-0 z-50 px-6 md:px-12 flex justify-between items-center pointer-events-none">
         <!-- Global Left: Logo -->
-        <div class="pointer-events-auto ml-[3%] md:ml-[5%] transition-transform hover:scale-105 duration-300">
+        <div class="pointer-events-auto ml-[1%] sm:ml-[3%] md:ml-[5%] transition-transform hover:scale-105 duration-300">
             <a href="{{ url('/') }}" class="flex items-center">
-                <img src="{{ asset('AdminCss/img/logo/logo.svg') }}?v=3" alt="DnrCodex Logo" class="h-12 sm:h-14 md:h-16 w-auto object-contain drop-shadow-[0_2px_12px_rgba(56,189,248,0.3)]" onerror="this.onerror=null; this.src='{{ asset('AdminCss/img/logo/D&RCODEX.png') }}?v=3';">
+                <img src="{{ asset('AdminCss/img/logo/logo.svg') }}?v=3" alt="DnrCodex Logo" class="h-10 sm:h-13 md:h-16 w-auto object-contain drop-shadow-[0_2px_12px_rgba(56,189,248,0.3)]" onerror="this.onerror=null; this.src='{{ asset('AdminCss/img/logo/D&RCODEX.png') }}?v=3';">
             </a>
         </div>
 
@@ -221,7 +232,7 @@
                     Technologies <i class="fas fa-chevron-down text-[8px] transition-transform duration-300 group-hover/tech:rotate-180"></i>
                 </button>
                 <!-- Mega Dropdown Menu -->
-                <div class="absolute left-1/2 -translate-x-1/2 top-full pt-4 hidden group-hover/tech:block z-50 w-[720px] pointer-events-auto">
+                <div class="absolute left-1/2 -translate-x-1/2 top-full pt-4 hidden md:group-hover/tech:block z-50 w-[720px] max-w-[calc(100vw-2rem)] pointer-events-auto">
                     <div class="tech-dropdown-card rounded-2xl p-6 grid grid-cols-2 gap-8 text-left normal-case">
                         <!-- 1. Frontend -->
                         <div>
@@ -287,61 +298,145 @@
         </nav>
 
         <!-- Global Right: Contact Us Button -->
-        <div class="pointer-events-auto flex items-center gap-4">
+        <div class="pointer-events-auto flex items-center gap-2 sm:gap-4">
             <!-- Mobile Menu Toggle -->
-            <button class="md:hidden text-zinc-400 hover:text-white focus:outline-none mr-2" onclick="toggleMobileMenu()">
-                <i class="fas fa-bars text-lg"></i>
+            <button class="md:hidden p-2 rounded-xl bg-zinc-950/85 border border-zinc-800/80 text-zinc-300 hover:text-white focus:outline-none flex items-center justify-center transition-colors" onclick="toggleMobileMenu()" aria-label="Toggle Navigation">
+                <i class="fas fa-bars text-base"></i>
             </button>
             <a href="{{ url('/contact') }}" class="navbar-contact-btn shadow-md">Contact Us</a>
         </div>
     </header>
 
-    <!-- Mobile Menu Overlay -->
-    <div id="mobile-menu" class="fixed inset-0 z-40 bg-zinc-950/95 backdrop-blur-md hidden flex-col justify-center items-center gap-8 text-xl font-bold uppercase tracking-widest text-zinc-400 pointer-events-auto">
-        <button class="absolute top-8 right-8 text-zinc-400 hover:text-white focus:outline-none" onclick="toggleMobileMenu()">
-            <i class="fas fa-times text-2xl"></i>
-        </button>
-        <a href="{{ url('/') }}" onclick="toggleMobileMenu()" class="hover:text-white transition-colors">Home</a>
-        <a href="{{ url('/about') }}" onclick="toggleMobileMenu()" class="hover:text-white transition-colors">About</a>
-        <a href="{{ url('/services') }}" onclick="toggleMobileMenu()" class="hover:text-white transition-colors">Services</a>
-        <div class="flex flex-col items-center">
-            <button onclick="toggleMobileTech()" class="hover:text-white transition-colors uppercase tracking-widest text-xl font-bold focus:outline-none flex items-center gap-2">
-                Technologies <i class="fas fa-chevron-down text-sm transition-transform duration-300" id="mobile-tech-icon"></i>
-            </button>
-            <div id="mobile-tech-menu" class="hidden flex-col gap-4 text-center text-sm font-normal text-zinc-500 bg-zinc-950/60 border border-zinc-900/60 rounded-xl p-4 mt-2 w-64 normal-case">
-                <div>
-                    <span class="text-zinc-300 font-semibold text-xs tracking-wider uppercase block mb-1">Frontend</span>
-                    <span class="block text-[10px] font-mono text-zinc-500">React.js, Next.js, Tailwind, Vue.js</span>
+    <!-- Mobile Menu Overlay (Ultra-Premium Modern Dark Drawer) -->
+    <div id="mobile-menu" class="fixed inset-0 z-[2147483647] hidden flex-col justify-between pointer-events-auto max-h-screen overflow-y-auto px-6 py-8" style="background-color: #09090b !important; background: #09090b !important; opacity: 1 !important;">
+        
+        <div class="w-full max-w-xl mx-auto flex flex-col h-full justify-between">
+            <!-- Drawer Top Header Bar -->
+            <div class="w-full flex justify-between items-center pb-6 border-b border-zinc-900 mb-8">
+                <a href="{{ url('/') }}" onclick="toggleMobileMenu()" class="flex items-center">
+                    <img src="{{ asset('AdminCss/img/logo/logo.svg') }}?v=3" alt="DnrCodex Logo" class="h-8 w-auto object-contain" onerror="this.onerror=null; this.src='{{ asset('AdminCss/img/logo/D&RCODEX.png') }}?v=3';">
+                </a>
+                <button onclick="toggleMobileMenu()" class="w-10 h-10 rounded-full bg-zinc-900/90 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-all focus:outline-none" aria-label="Close Navigation">
+                    <i class="fas fa-times text-base"></i>
+                </button>
+            </div>
+
+            <!-- Mobile Navigation List (High-End Typography) -->
+            <div class="flex flex-col w-full gap-5 my-auto">
+                <a href="{{ url('/') }}" onclick="toggleMobileMenu()" class="group flex items-center justify-between py-2 text-2xl font-serif-display font-medium text-zinc-300 hover:text-white transition-all">
+                    <span class="flex items-center gap-4">
+                        <span class="text-xs font-mono text-zinc-600 group-hover:text-sky-400 transition-colors">01</span>
+                        <span>Home</span>
+                    </span>
+                    <i class="fas fa-arrow-right text-sm text-zinc-700 group-hover:text-white group-hover:translate-x-1 transition-all"></i>
+                </a>
+
+                <a href="{{ url('/about') }}" onclick="toggleMobileMenu()" class="group flex items-center justify-between py-2 text-2xl font-serif-display font-medium text-zinc-300 hover:text-white transition-all">
+                    <span class="flex items-center gap-4">
+                        <span class="text-xs font-mono text-zinc-600 group-hover:text-sky-400 transition-colors">02</span>
+                        <span>About</span>
+                    </span>
+                    <i class="fas fa-arrow-right text-sm text-zinc-700 group-hover:text-white group-hover:translate-x-1 transition-all"></i>
+                </a>
+
+                <a href="{{ url('/services') }}" onclick="toggleMobileMenu()" class="group flex items-center justify-between py-2 text-2xl font-serif-display font-medium text-zinc-300 hover:text-white transition-all">
+                    <span class="flex items-center gap-4">
+                        <span class="text-xs font-mono text-zinc-600 group-hover:text-sky-400 transition-colors">03</span>
+                        <span>Services</span>
+                    </span>
+                    <i class="fas fa-arrow-right text-sm text-zinc-700 group-hover:text-white group-hover:translate-x-1 transition-all"></i>
+                </a>
+
+                <!-- Technologies Accordion -->
+                <div class="flex flex-col w-full">
+                    <button onclick="toggleMobileTech()" class="group flex items-center justify-between py-2 text-2xl font-serif-display font-medium text-zinc-300 hover:text-white transition-all w-full focus:outline-none">
+                        <span class="flex items-center gap-4">
+                            <span class="text-xs font-mono text-zinc-600 group-hover:text-sky-400 transition-colors">04</span>
+                            <span>Technologies</span>
+                        </span>
+                        <i class="fas fa-chevron-down text-sm text-zinc-600 group-hover:text-white transition-transform duration-300" id="mobile-tech-icon"></i>
+                    </button>
+                    <div id="mobile-tech-menu" class="hidden flex-col gap-4 text-left text-xs font-normal text-zinc-400 bg-zinc-950/80 border border-zinc-900 rounded-2xl p-5 mt-3 w-full normal-case">
+                        <div>
+                            <span class="text-sky-400 font-semibold text-xs tracking-wider uppercase block mb-1">Frontend Systems</span>
+                            <span class="block text-xs font-mono text-zinc-400 leading-relaxed">React.js, Next.js, Tailwind CSS, Vue.js</span>
+                        </div>
+                        <div>
+                            <span class="text-indigo-400 font-semibold text-xs tracking-wider uppercase block mb-1">Backend Engineering</span>
+                            <span class="block text-xs font-mono text-zinc-400 leading-relaxed">Laravel, Node.js, PHP 8.5, Python API</span>
+                        </div>
+                        <div>
+                            <span class="text-emerald-400 font-semibold text-xs tracking-wider uppercase block mb-1">Databases & Cache</span>
+                            <span class="block text-xs font-mono text-zinc-400 leading-relaxed">MySQL, PostgreSQL, Redis, MongoDB</span>
+                        </div>
+                        <div>
+                            <span class="text-amber-400 font-semibold text-xs tracking-wider uppercase block mb-1">Cloud & DevOps</span>
+                            <span class="block text-xs font-mono text-zinc-400 leading-relaxed">AWS Cloud, Docker, Git Pipeline, Cloudflare</span>
+                        </div>
+                    </div>
                 </div>
-                <div>
-                    <span class="text-zinc-300 font-semibold text-xs tracking-wider uppercase block mb-1">Backend</span>
-                    <span class="block text-[10px] font-mono text-zinc-500">Laravel, Node.js, PHP 8.5, Python API</span>
-                </div>
-                <div>
-                    <span class="text-zinc-300 font-semibold text-xs tracking-wider uppercase block mb-1">Databases</span>
-                    <span class="block text-[10px] font-mono text-zinc-500">MySQL, PostgreSQL, Redis, MongoDB</span>
-                </div>
-                <div>
-                    <span class="text-zinc-300 font-semibold text-xs tracking-wider uppercase block mb-1">DevOps</span>
-                    <span class="block text-[10px] font-mono text-zinc-500">AWS, Docker, Git, Cloudflare</span>
+
+                <a href="{{ url('/projects') }}" onclick="toggleMobileMenu()" class="group flex items-center justify-between py-2 text-2xl font-serif-display font-medium text-zinc-300 hover:text-white transition-all">
+                    <span class="flex items-center gap-4">
+                        <span class="text-xs font-mono text-zinc-600 group-hover:text-sky-400 transition-colors">05</span>
+                        <span>Portfolio</span>
+                    </span>
+                    <i class="fas fa-arrow-right text-sm text-zinc-700 group-hover:text-white group-hover:translate-x-1 transition-all"></i>
+                </a>
+
+                <a href="{{ url('/insights') }}" onclick="toggleMobileMenu()" class="group flex items-center justify-between py-2 text-2xl font-serif-display font-medium text-zinc-300 hover:text-white transition-all">
+                    <span class="flex items-center gap-4">
+                        <span class="text-xs font-mono text-zinc-600 group-hover:text-sky-400 transition-colors">06</span>
+                        <span>Blogs</span>
+                    </span>
+                    <i class="fas fa-arrow-right text-sm text-zinc-700 group-hover:text-white group-hover:translate-x-1 transition-all"></i>
+                </a>
+
+                <a href="{{ url('/hiring') }}" onclick="toggleMobileMenu()" class="group flex items-center justify-between py-2 text-2xl font-serif-display font-medium text-zinc-300 hover:text-white transition-all">
+                    <span class="flex items-center gap-4">
+                        <span class="text-xs font-mono text-zinc-600 group-hover:text-sky-400 transition-colors">07</span>
+                        <span>Hiring</span>
+                    </span>
+                    <i class="fas fa-arrow-right text-sm text-zinc-700 group-hover:text-white group-hover:translate-x-1 transition-all"></i>
+                </a>
+            </div>
+
+            <!-- Drawer Bottom CTA Bar -->
+            <div class="w-full pt-8 mt-8 border-t border-zinc-900 flex flex-col gap-4">
+                <a href="{{ url('/contact') }}" onclick="toggleMobileMenu()" class="w-full py-4 rounded-full bg-white text-black font-semibold text-center text-xs uppercase tracking-widest hover:bg-zinc-200 transition-all shadow-[0_10px_25px_rgba(255,255,255,0.15)] flex items-center justify-center gap-2">
+                    <span>Start Your Project</span>
+                    <i class="fas fa-arrow-right text-xs"></i>
+                </a>
+                <div class="flex justify-between items-center text-xs text-zinc-500 font-mono pt-2">
+                    <span>DnrCodex Studio</span>
+                    <a href="mailto:info@dnrcodex.com" class="hover:text-sky-400 transition-colors">info@dnrcodex.com</a>
                 </div>
             </div>
         </div>
-        <a href="{{ url('/projects') }}" onclick="toggleMobileMenu()" class="hover:text-white transition-colors">Portfolio</a>
-        <a href="{{ url('/insights') }}" onclick="toggleMobileMenu()" class="hover:text-white transition-colors">Blogs</a>
-        <a href="{{ url('/hiring') }}" onclick="toggleMobileMenu()" class="hover:text-white transition-colors">Hiring</a>
     </div>
 
     <!-- Toggle Script -->
     <script>
         function toggleMobileMenu() {
             const menu = document.getElementById('mobile-menu');
+            const header = document.querySelector('header.fixed');
+            const mainContent = document.getElementById('page-content');
+            const footer = document.querySelector('footer');
+
             if (menu.classList.contains('hidden')) {
                 menu.classList.remove('hidden');
                 menu.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+                if (header) header.style.display = 'none';
+                if (mainContent) mainContent.style.display = 'none';
+                if (footer) footer.style.display = 'none';
             } else {
                 menu.classList.remove('flex');
                 menu.classList.add('hidden');
+                document.body.style.overflow = '';
+                if (header) header.style.display = 'flex';
+                if (mainContent) mainContent.style.display = 'block';
+                if (footer) footer.style.display = 'block';
             }
         }
         function toggleMobileTech() {
@@ -360,9 +455,9 @@
     </script>
 
     <!-- Page Content Wrapper -->
-    <div class="pt-28 pb-12">
+    <main id="page-content" class="pt-28 pb-12">
         @yield('content')
-    </div>
+    </main>
 
     <!-- Footer -->
     <footer class="bg-transparent text-white pt-20 pb-10 border-t border-zinc-900">
