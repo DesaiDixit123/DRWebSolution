@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Technologies | DRWebSolution')
+@section('title', 'Technologies | DnrCodex')
 
 @section('content')
 <div class="container mx-auto px-4 py-20">

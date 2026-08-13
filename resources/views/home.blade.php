@@ -1,6 +1,6 @@
 @extends('layouts.landing')
 
-@section('title', 'DRWebSolution | Premium Digital Solutions & IT Services')
+@section('title', 'DnrCodex | Premium Digital Solutions & IT Services')
 
 @section('content')
 
@@ -508,7 +508,7 @@
                     'name' => 'Alexander Wright',
                     'designation' => 'CTO & Co-Founder, Nexus Financial',
                     'rating' => 5,
-                    'review' => 'DRWebSolution transformed our legacy monolith into a ultra-scalable microservices platform. Their technical precision and speed delivered our product 3 weeks ahead of schedule.',
+                    'review' => 'DnrCodex transformed our legacy monolith into a ultra-scalable microservices platform. Their technical precision and speed delivered our product 3 weeks ahead of schedule.',
                     'image' => asset('img/testimonial-1.jpg')
                 ],
                 [
@@ -529,7 +529,7 @@
                     'name' => 'Elena Rostova',
                     'designation' => 'Head of Engineering, BioTech Health',
                     'rating' => 5,
-                    'review' => 'Reliable, agile, and communicative. DRWebSolution built a HIPAA-compliant portal that our clinical partners and patients love using daily.',
+                    'review' => 'Reliable, agile, and communicative. DnrCodex built a HIPAA-compliant portal that our clinical partners and patients love using daily.',
                     'image' => asset('img/testimonial-4.jpg')
                 ],
             ];

@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <title>@yield('title', 'DRWebSolution | Premium Digital Solutions')</title>
+    <title>@yield('title', 'DnrCodex | Premium Digital Solutions')</title>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="" name="keywords">
     <meta content="" name="description">
@@ -529,14 +529,14 @@
                         </li>
                         <li class="flex items-center gap-4">
                             <i class="fas fa-envelope text-zinc-400"></i>
-                            <span>hello@drweb.com</span>
+                            <span>hello@dnrcodex.com</span>
                         </li>
                     </ul>
                 </div>
             </div>
  
             <div class="border-t border-zinc-950 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-zinc-600">
-                <p>&copy; {{ date('Y') }} DRWebSolution. All rights reserved.</p>
+                <p>&copy; {{ date('Y') }} DnrCodex. All rights reserved.</p>
                 <div class="flex space-x-6">
                     <a href="#" class="hover:text-zinc-300 transition-colors">Privacy Policy</a>
                     <a href="#" class="hover:text-zinc-300 transition-colors">Terms of Service</a>

@@ -1,6 +1,6 @@
 @extends('layouts.landing')
 
-@section('title', $service->service_name . ' — DRWebSolution')
+@section('title', $service->service_name . ' — DnrCodex')
 
 @section('content')
 
