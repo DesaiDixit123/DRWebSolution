@@ -99,20 +99,28 @@ Route::get('/about', function () {
     return view('about', compact('clients'));
 });
 Route::get('/contact', function () { return view('contact'); });
-Route::get('/blog', function () { return view('blog'); });
+Route::get('/blog', function () { return redirect()->route('insights.index', [], 301); });
 Route::get('/team', function () { return view('team'); });
-Route::get('/testimonials', function () { return view('testimonials'); });
-Route::get('/projects', function () { return view('projects'); })->name('projects.index');
-Route::get('/projects/{id}', [\App\Http\Controllers\CompletedProjectController::class, 'frontendShow'])->name('projects.show');
+Route::get('/testimonials', function () {
+    $testimonials = \App\Models\Testimonial::where('status', '1')
+        ->orderBy('order_index', 'asc')
+        ->get();
+    return view('testimonials', compact('testimonials'));
+});
+Route::get('/projects', [\App\Http\Controllers\CompletedProjectController::class, 'frontendIndex'])->name('projects.index');
+Route::get('/projects/{slug}', [\App\Http\Controllers\CompletedProjectController::class, 'frontendShow'])->name('projects.show');
 Route::get('/insights', [\App\Http\Controllers\BlogController::class, 'frontendIndex'])->name('insights.index');
-Route::get('/insights/{id}', [\App\Http\Controllers\BlogController::class, 'frontendShow'])->name('insights.show');
+Route::get('/insights/{slug}', [\App\Http\Controllers\BlogController::class, 'frontendShow'])->name('insights.show');
 Route::get('/team-profile/{id}', [\App\Http\Controllers\TeamController::class, 'frontendShow'])->name('team.show');
 Route::get('/hiring', function () { return view('hiring'); })->name('hiring.index');
 Route::post('/enquiry/store', [\App\Http\Controllers\InquiryController::class, 'store'])->name('frontend.enquiries.store');
 
-// Frontend Services
+// Frontend Services (SEO Slug URLs with 301 Redirects from Legacy Numeric IDs)
 Route::get('/services', [ServiceController::class, 'serviceFrontend'])->name('servicesFrontend.index');
-Route::get('/services/{id}', [ServiceController::class, 'frontendShow'])->name('servicesFront.show');
-Route::get('/sub-services/{id}', [SubserviceController::class, 'subServicesFrontend'])->name('SubServicesFront.show');
+Route::get('/services/{slug}', [ServiceController::class, 'frontendShow'])->name('servicesFront.show');
+Route::get('/sub-services/{slug}', [SubserviceController::class, 'subServicesFrontend'])->name('SubServicesFront.show');
+
+// Dynamic SEO XML Sitemap
+Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap.xml');
 
 Route::get('/technology', [TechnologyController::class, 'create'])->name('technology.create');

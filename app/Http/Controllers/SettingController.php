@@ -17,6 +17,7 @@ class SettingController extends Controller
     {
         $keys = [
             'site_title', 'site_description', 'site_email', 'site_phone', 'site_address',
+            'years_experience', 'projects_completed_override',
             'facebook_url', 'twitter_url', 'instagram_url', 'linkedin_url',
             'smtp_host', 'smtp_port', 'smtp_username', 'smtp_password', 'smtp_encryption'
         ];

@@ -1,899 +1,527 @@
 @extends('layouts.app')
 
-@section('title', $project->title . ' — Case Study')
+@section('title', $project->title . ' — Case Study | DnrCodex Portfolio')
+@section('meta_description', \Illuminate\Support\Str::limit($project->short_description ?: strip_tags($project->description), 155))
+@section('meta_keywords', $project->title . ', ' . ($project->service->service_name ?? 'Software Project') . ', ' . implode(', ', is_array($project->technologies) ? $project->technologies : []) . ', DnrCodex')
+@section('og_image', $project->image ? (\Illuminate\Support\Str::startsWith($project->image, ['http://', 'https://']) ? $project->image : asset('storage/' . $project->image)) : asset('images/hero-workstation.jpg'))
+
+@push('schema')
+@php
+    $projectSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'CreativeWork',
+        'name' => $project->title,
+        'description' => $project->short_description ?: \Illuminate\Support\Str::limit(strip_tags($project->description), 200),
+        'url' => route('projects.show', $project->slug ?: $project->id),
+        'image' => $project->image ? (\Illuminate\Support\Str::startsWith($project->image, ['http://', 'https://']) ? $project->image : asset('storage/' . $project->image)) : asset('images/hero-workstation.jpg'),
+        'creator' => [
+            '@type' => 'Organization',
+            'name' => 'DnrCodex',
+            'url' => url('/'),
+        ],
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($projectSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
+@php
+    $resolveImg = function ($img) {
+        if (empty($img)) return null;
+        return \Illuminate\Support\Str::startsWith($img, ['http://', 'https://']) ? $img : asset('storage/' . $img);
+    };
 
-<style>
-    /* ── Hero ── */
-    .case-hero {
-        position: relative;
-        padding: 5rem 1.5rem 4rem;
-        background: transparent;
-        overflow: hidden;
-    }
-    .case-hero-glow {
-        position: absolute; top: -100px; right: -10%; width: 500px; height: 500px;
-        background: radial-gradient(ellipse, rgba(39,39,42,0.35) 0%, transparent 70%);
-        pointer-events: none;
-    }
-
-    /* ── Meta strip ── */
-    .meta-box {
-        background: rgba(9, 9, 11, 0.7);
-        border: 1px solid rgba(39, 39, 42, 0.8);
-        border-radius: 20px;
-        padding: 2rem;
-    }
-    .meta-item {
-        border-right: 1px solid rgba(39,39,42,0.8);
-        padding: 0 1.5rem;
-    }
-    .meta-item:last-child {
-        border-right: none;
-    }
-    .meta-label {
-        font-size: 9px; font-weight: 700; text-transform: uppercase;
-        letter-spacing: 0.15em; color: #52525b; margin-bottom: 4px;
-        display: block;
-    }
-    .meta-value {
-        font-size: 1rem; font-weight: 700; color: #fff;
-        font-family: 'Outfit', sans-serif;
-    }
-
-    /* ── Tech Badges ── */
-    .tech-badge {
-        display: inline-block;
-        font-size: 9px; font-weight: 700; text-transform: uppercase;
-        letter-spacing: 0.1em; color: #a1a1aa;
-        background: rgba(39,39,42,0.4); border: 1px solid rgba(63,63,70,0.5);
-        padding: 4px 12px; border-radius: 9999px;
-        margin-right: 6px; margin-bottom: 8px;
-    }
-
-    /* ── Case Study Sections ── */
-    .case-title {
-        font-family: 'Cormorant Garamond', serif;
-        font-weight: 600;
-        color: #fff;
-        font-size: 1.85rem;
-        margin-bottom: 1.25rem;
-        letter-spacing: -0.01em;
-    }
-    .case-p {
-        color: #71717a;
-        font-size: 0.88rem;
-        line-height: 1.75;
-        margin-bottom: 2rem;
-    }
-
-    /* ── Info Sidebar Card ── */
-    .sidebar-card {
-        background: rgba(9, 9, 11, 0.7);
-        border: 1px solid rgba(39, 39, 42, 0.8);
-        border-radius: 24px;
-        padding: 2.25rem;
-    }
-
-    /* ── Independent Web & Mobile Showcase Styling ── */
-    .showcase-flex-wrapper {
-        display: flex;
-        gap: 50px;
-        align-items: flex-start;
-        justify-content: space-between;
-        width: 100%;
-        margin-bottom: 2.5rem;
-    }
-
-    .showcase-header-tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: #a1a1aa;
-        margin-bottom: 12px;
-    }
-
-    /* Web Showcase Box (Left Positioned & Realistic Browser Radius) */
-    .web-showcase-box {
-        flex: 1 1 68%;
-        max-width: 820px;
-        display: flex;
-        flex-direction: column;
-    }
-    .web-frame {
-        position: relative;
-        width: 100%;
-        border-radius: 10px;
-        border: 1px solid rgba(63,63,70,0.8);
-        background: #09090b;
-        box-shadow: 0 20px 50px rgba(0,0,0,0.8);
-        overflow: hidden;
-    }
-    .web-frame-bar {
-        background: #18181b;
-        border-bottom: 1px solid rgba(39,39,42,0.8);
-        padding: 8px 14px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-    .web-url-bar {
-        background: #09090b;
-        border: 1px solid rgba(63,63,70,0.6);
-        border-radius: 5px;
-        padding: 3px 16px;
-        font-size: 10px;
-        color: #a1a1aa;
-        font-family: monospace;
-        display: flex;
-        align-items: center;
-    }
-    .web-slider-viewport {
-        position: relative;
-        width: 100%;
-        height: 440px;
-        overflow: hidden;
-        background: #09090b;
-    }
-    .web-slide-img {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: top center;
-        background: #09090b;
-        transition: opacity 1s ease-in-out, transform 1s ease-in-out;
-    }
-    .web-dots-wrap {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 6px;
-        margin-top: 14px;
-    }
-    .web-dot {
-        height: 6px;
-        width: 6px;
-        border-radius: 9999px;
-        background: rgba(255,255,255,0.25);
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-    .web-dot.active {
-        width: 24px;
-        background: #10b981;
-    }
-    .web-nav-btn {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        background: rgba(9,9,11,0.8);
-        border: 1px solid rgba(255,255,255,0.2);
-        color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 12px;
-        cursor: pointer;
-        z-index: 20;
-        transition: all 0.2s ease;
-    }
-    .web-nav-btn:hover { background: #fff; color: #000; }
-    .web-nav-prev { left: 12px; }
-    .web-nav-next { right: 12px; }
-
-    /* Mobile Showcase Box (Relatable Proportions & Realistic iPhone Radius) */
-    .mobile-showcase-box {
-        flex: 0 0 250px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        margin-left: auto;
-    }
-    .mobile-frame {
-        position: relative;
-        width: 250px;
-        height: 490px;
-        border-radius: 32px;
-        border: 5px solid #27272a;
-        background: #09090b;
-        box-shadow: 0 20px 45px rgba(0,0,0,0.85);
-        overflow: hidden;
-    }
-    .mobile-notch {
-        position: absolute;
-        top: 10px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 70px;
-        height: 16px;
-        background: #18181b;
-        border-radius: 10px;
-        z-index: 25;
-    }
-    .mobile-slider-viewport {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        background: #09090b;
-    }
-    .mobile-slide-img {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
-        background: #09090b;
-        transition: opacity 1s ease-in-out, transform 1s ease-in-out;
-    }
-    .mobile-dots-wrap {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 6px;
-        margin-top: 14px;
-    }
-    .mobile-dot {
-        height: 6px;
-        width: 6px;
-        border-radius: 9999px;
-        background: rgba(255,255,255,0.25);
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-    .mobile-dot.active {
-        width: 24px;
-        background: #6366f1;
-    }
-    .mobile-nav-btn {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        background: rgba(9,9,11,0.8);
-        border: 1px solid rgba(255,255,255,0.2);
-        color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 11px;
-        cursor: pointer;
-        z-index: 20;
-        transition: all 0.2s ease;
-    }
-    .mobile-nav-btn:hover { background: #fff; color: #000; }
-    .mobile-nav-prev { left: 8px; }
-    .mobile-nav-next { right: 8px; }
-
-    /* ── Specifications Card (1200px Full Width) ── */
-    .specs-card-container {
-        background: rgba(9,9,11,0.85);
-        border: 1px solid rgba(39,39,42,0.8);
-        border-radius: 16px;
-        overflow: hidden;
-        box-shadow: 0 15px 40px rgba(0,0,0,0.6);
-        margin-top: 1rem;
-    }
-    .specs-header {
-        background: #18181b;
-        border-bottom: 1px solid rgba(39,39,42,0.8);
-        padding: 14px 20px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-    .spec-block {
-        background: rgba(18,18,20,0.5);
-        border: 1px solid rgba(39,39,42,0.6);
-        border-radius: 12px;
-        padding: 1.25rem;
-    }
-    .spec-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-    .spec-list li {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-    .spec-label {
-        font-size: 10px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: #71717a;
-    }
-    .spec-val {
-        font-size: 0.82rem;
-        font-weight: 600;
-    }
-
-    @media (max-width: 868px) {
-        .showcase-flex-wrapper { flex-direction: column; align-items: center; }
-        .web-showcase-box { width: 100%; }
-        .mobile-showcase-box { width: 100%; }
-    }
-
-    /* ── Related Cards ── */
-    .related-card {
-        background: rgba(9, 9, 11, 0.7);
-        border: 1px solid rgba(39, 39, 42, 0.8);
-        border-radius: 18px;
-        overflow: hidden;
-        transition: transform 0.35s cubic-bezier(.22,.68,0,1.2), border-color 0.3s, box-shadow 0.3s;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        text-decoration: none;
-    }
-    .related-card:hover {
-        transform: translateY(-6px);
-        border-color: rgba(63,63,70,0.9);
-        box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-        text-decoration: none;
-    }
-    .related-img {
-        width: 100%; height: 180px; object-fit: cover;
-    }
-    .related-body {
-        padding: 1.25rem; flex: 1; display: flex; flex-direction: column;
-    }
-    .related-tag {
-        font-size: 8px; font-weight: 700; text-transform: uppercase;
-        letter-spacing: 0.1em; color: #52525b; margin-bottom: 6px; display: block;
-    }
-    .related-title {
-        font-size: 1.05rem; font-weight: 700; color: #fff;
-        font-family: 'Cormorant Garamond', serif; margin-bottom: 6px; line-height: 1.3;
-    }
-    .related-link {
-        font-size: 9px; font-weight: 700; text-transform: uppercase;
-        letter-spacing: 0.1em; color: #71717a; margin-top: auto; padding-top: 1rem;
-        display: inline-flex; align-items: center; gap: 5px; transition: color 0.2s;
-    }
-    .related-card:hover .related-link {
-        color: #fff;
-    }
-
-    .sec-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2em; color: #52525b; display: block; margin-bottom: 0.85rem; }
-</style>
-
-{{-- ═══════════════════════════════════════
-     HERO
-═══════════════════════════════════════ --}}
-<section class="case-hero">
-    <div class="case-hero-glow"></div>
-    <div style="max-width: 1200px; margin: 0 auto;">
-        
-        <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1.5rem;">
-            <a href="{{ route('projects.index') }}" style="color:#52525b; text-decoration:none;">Portfolio</a>
-            <span style="color:#3f3f46; margin:0 8px;">/</span>
-            <span style="color:#71717a;">{{ $project->tag }}</span>
-        </div>
-
-        <h1 style="font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 600; color: #fff; line-height: 1.1; font-family: 'Cormorant Garamond', serif; max-width: 800px; margin-bottom: 2rem; letter-spacing: -0.01em;">
-            {{ $project->title }}
-        </h1>
-
-        <p style="color: #71717a; font-size: 1.05rem; max-width: 600px; line-height: 1.7; margin-bottom: 3.5rem;">
-            {{ $project->short_description }}
-        </p>
-
-        {{-- Meta strip --}}
-        <div class="meta-box">
-            <div class="row g-4">
-                <div class="col-6 col-md-3">
-                    <div class="meta-item">
-                        <span class="meta-label">Client</span>
-                        <span class="meta-value">{{ $project->client }}</span>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="meta-item">
-                        <span class="meta-label">Timeline</span>
-                        <span class="meta-value">{{ $project->duration }}</span>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="meta-item">
-                        <span class="meta-label">Category</span>
-                        <span class="meta-value" style="color:#71717a;">{{ $project->tag }}</span>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="meta-item" style="border-right:none;">
-                        <span class="meta-label">Industry Role</span>
-                        <span class="meta-value">Engineering Partner</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-</section>
-
-{{-- ═══════════════════════════════════════
-     INDEPENDENT WEB & MOBILE SHOWCASE SLIDERS
-═══════════════════════════════════════ --}}
-<section style="padding: 0 1.5rem 4rem;">
-    <div style="max-width: 1200px; margin: 0 auto;">
-        @php
-            $tagStr = strtolower(($project->tag ?? '').' '.($project->title ?? '').' '.implode(' ', $project->tech ?? []).' '.($project->service->service_name ?? ''));
-            $hasMobileApp = Str::contains($tagStr, ['mobile', 'app', 'flutter', 'react native', 'ios', 'android', 'fintech']);
-
-            $webImgs = [
-                $project->image,
-                asset('img/projects/fintech.jpg'),
-                asset('img/projects/saas.jpg'),
-                asset('img/projects/ecommerce.jpg')
-            ];
-            $mobileImgs = [
-                asset('img/projects/mobile1.jpg'),
-                asset('img/projects/mobile2.jpg'),
-                asset('img/projects/mobile3.jpg')
-            ];
-            $adminImgs = [
-                asset('img/projects/saas.jpg'),
-                asset('img/projects/fintech.jpg'),
-                asset('img/projects/ecommerce.jpg')
-            ];
-        @endphp
-
-        <div class="showcase-flex-wrapper">
-            <!-- Left: Web Showcase Card -->
-            <div class="web-showcase-box">
-                <div class="showcase-header-tag">
-                    <i class="fas fa-desktop text-emerald-400"></i>
-                    <span>Web Application Showcase</span>
-                </div>
-                
-                <div class="web-frame">
-                    <div class="web-frame-bar">
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block"></span>
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block"></span>
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block"></span>
-                        </div>
-                        <div class="web-url-bar">
-                            <i class="fas fa-lock text-[9px] text-emerald-400 me-1"></i>
-                            <span>https://app.dnrcodex.com/{{ Str::slug($project->title) }}</span>
-                        </div>
-                        <span class="text-[9px] font-mono text-zinc-500">Web View</span>
-                    </div>
-                    
-                    <div class="web-slider-viewport" id="webSlider">
-                        @foreach($webImgs as $wIdx => $wImg)
-                        <img src="{{ $wImg }}" alt="{{ $project->title }} Web View {{ $wIdx + 1 }}" class="web-slide-img {{ $wIdx === 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-95' }}" data-web-index="{{ $wIdx }}">
-                        @endforeach
-
-                        <!-- Web Prev/Next Buttons -->
-                        <button type="button" class="web-nav-btn web-nav-prev" onclick="moveWebSlide(-1)">
-                            <i class="fas fa-chevron-left"></i>
-                        </button>
-                        <button type="button" class="web-nav-btn web-nav-next" onclick="moveWebSlide(1)">
-                            <i class="fas fa-chevron-right"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Web Dots Controls -->
-                <div class="web-dots-wrap">
-                    @foreach($webImgs as $wIdx => $wImg)
-                    <span class="web-dot {{ $wIdx === 0 ? 'active' : '' }}" onclick="goToWebSlide({{ $wIdx }})"></span>
-                    @endforeach
-                </div>
-            </div>
-
-            @if($hasMobileApp)
-            <!-- Right: Mobile Showcase Card -->
-            <div class="mobile-showcase-box">
-                <div class="showcase-header-tag">
-                    <i class="fas fa-mobile-alt text-indigo-400"></i>
-                    <span>Mobile App View</span>
-                </div>
-
-                <div class="mobile-frame">
-                    <div class="mobile-notch"></div>
-                    <div class="mobile-slider-viewport" id="mobileSlider">
-                        @foreach($mobileImgs as $mIdx => $mImg)
-                        <img src="{{ $mImg }}" alt="{{ $project->title }} Mobile View {{ $mIdx + 1 }}" class="mobile-slide-img {{ $mIdx === 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-95' }}" data-mobile-index="{{ $mIdx }}">
-                        @endforeach
-
-                        <!-- Mobile Prev/Next Buttons -->
-                        <button type="button" class="mobile-nav-btn mobile-nav-prev" onclick="moveMobileSlide(-1)">
-                            <i class="fas fa-chevron-left"></i>
-                        </button>
-                        <button type="button" class="mobile-nav-btn mobile-nav-next" onclick="moveMobileSlide(1)">
-                            <i class="fas fa-chevron-right"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Mobile Dots Controls -->
-                <div class="mobile-dots-wrap">
-                    @foreach($mobileImgs as $mIdx => $mImg)
-                    <span class="mobile-dot {{ $mIdx === 0 ? 'active' : '' }}" onclick="goToMobileSlide({{ $mIdx }})"></span>
-                    @endforeach
-                </div>
-            </div>
-            @else
-            <!-- Right: Web Admin & Dashboard Showcase Card -->
-            <div class="web-showcase-box">
-                <div class="showcase-header-tag">
-                    <i class="fas fa-columns text-cyan-400"></i>
-                    <span>Web Admin & Dashboard View</span>
-                </div>
-                
-                <div class="web-frame">
-                    <div class="web-frame-bar">
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block"></span>
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block"></span>
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block"></span>
-                        </div>
-                        <div class="web-url-bar">
-                            <i class="fas fa-lock text-[9px] text-cyan-400 me-1"></i>
-                            <span>https://admin.dnrcodex.com/{{ Str::slug($project->title) }}</span>
-                        </div>
-                        <span class="text-[9px] font-mono text-zinc-500">Admin View</span>
-                    </div>
-                    
-                    <div class="web-slider-viewport" id="mobileSlider">
-                        @foreach($adminImgs as $aIdx => $aImg)
-                        <img src="{{ $aImg }}" alt="{{ $project->title }} Admin View {{ $aIdx + 1 }}" class="mobile-slide-img {{ $aIdx === 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-95' }}" data-mobile-index="{{ $aIdx }}">
-                        @endforeach
-
-                        <!-- Admin Prev/Next Buttons -->
-                        <button type="button" class="web-nav-btn web-nav-prev" onclick="moveMobileSlide(-1)">
-                            <i class="fas fa-chevron-left"></i>
-                        </button>
-                        <button type="button" class="web-nav-btn web-nav-next" onclick="moveMobileSlide(1)">
-                            <i class="fas fa-chevron-right"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Admin Dots Controls -->
-                <div class="web-dots-wrap">
-                    @foreach($adminImgs as $aIdx => $aImg)
-                    <span class="mobile-dot {{ $aIdx === 0 ? 'active' : '' }}" onclick="goToMobileSlide({{ $aIdx }})"></span>
-                    @endforeach
-                </div>
-            </div>
-            @endif
-        </div>
-    </div>
-</section>
-
-<!-- Independent Web & Mobile Sliders Script -->
-<script>
-    // Independent Web Slider Script
-    let currentWebSlide = 0;
-    let webSlideInterval;
-
-    function showWebSlide(index) {
-        const container = document.getElementById('webSlider');
-        if (!container) return;
-        const slides = container.querySelectorAll('.web-slide-img');
-        const dots = document.querySelectorAll('.web-dot');
-        
-        if (index >= slides.length) currentWebSlide = 0;
-        else if (index < 0) currentWebSlide = slides.length - 1;
-        else currentWebSlide = index;
-
-        slides.forEach((slide, idx) => {
-            if (idx === currentWebSlide) {
-                slide.style.opacity = '1';
-                slide.style.transform = 'scale(1)';
-                slide.style.pointerEvents = 'auto';
-                slide.style.zIndex = '10';
-            } else {
-                slide.style.opacity = '0';
-                slide.style.transform = 'scale(0.98)';
-                slide.style.pointerEvents = 'none';
-                slide.style.zIndex = '1';
+    $rawApps = is_array($project->apps_data) ? $project->apps_data : [];
+    $normalizedApps = [];
+    foreach ($rawApps as $aIdx => $appItem) {
+        $appName = $appItem['name'] ?? ('App ' . ($aIdx + 1));
+        $appUrl = $appItem['playStoreUrl'] ?? ($appItem['url'] ?? $project->project_url);
+        $appShots = [];
+        foreach (($appItem['screenshots'] ?? []) as $s) {
+            $r = $resolveImg($s);
+            if ($r && !in_array($r, $appShots, true)) {
+                $appShots[] = $r;
             }
-        });
-
-        dots.forEach((dot, idx) => {
-            if (idx === currentWebSlide) dot.classList.add('active');
-            else dot.classList.remove('active');
-        });
+        }
+        $normalizedApps[] = [
+            'slug' => \Illuminate\Support\Str::slug($appName) . '-' . $aIdx,
+            'name' => $appName,
+            'url' => $appUrl,
+            'screenshots' => $appShots,
+        ];
     }
 
-    function moveWebSlide(dir) {
-        clearInterval(webSlideInterval);
-        showWebSlide(currentWebSlide + dir);
-        startWebAutoSlide();
-    }
+    $hasMultiApps = count($normalizedApps) > 1;
 
-    function goToWebSlide(index) {
-        clearInterval(webSlideInterval);
-        showWebSlide(index);
-        startWebAutoSlide();
-    }
+    // Build flat screenshot list with app metadata
+    $allScreens = [];
+    $seenUrls = [];
 
-    function startWebAutoSlide() {
-        webSlideInterval = setInterval(() => {
-            showWebSlide(currentWebSlide + 1);
-        }, 3800);
-    }
-
-    // Independent Mobile Slider Script
-    let currentMobileSlide = 0;
-    let mobileSlideInterval;
-
-    function showMobileSlide(index) {
-        const container = document.getElementById('mobileSlider');
-        if (!container) return;
-        const slides = container.querySelectorAll('.mobile-slide-img');
-        const dots = document.querySelectorAll('.mobile-dot');
-        
-        if (index >= slides.length) currentMobileSlide = 0;
-        else if (index < 0) currentMobileSlide = slides.length - 1;
-        else currentMobileSlide = index;
-
-        slides.forEach((slide, idx) => {
-            if (idx === currentMobileSlide) {
-                slide.style.opacity = '1';
-                slide.style.transform = 'scale(1)';
-                slide.style.pointerEvents = 'auto';
-                slide.style.zIndex = '10';
-            } else {
-                slide.style.opacity = '0';
-                slide.style.transform = 'scale(0.98)';
-                slide.style.pointerEvents = 'none';
-                slide.style.zIndex = '1';
+    if ($hasMultiApps) {
+        foreach ($normalizedApps as $app) {
+            foreach ($app['screenshots'] as $sIdx => $url) {
+                if (!in_array($url, $seenUrls, true)) {
+                    $seenUrls[] = $url;
+                    $allScreens[] = [
+                        'url' => $url,
+                        'app_slug' => $app['slug'],
+                        'app_name' => $app['name'],
+                        'label' => $app['name'] . ' • Screen ' . str_pad($sIdx + 1, 2, '0', STR_PAD_LEFT),
+                    ];
+                }
             }
-        });
-
-        dots.forEach((dot, idx) => {
-            if (idx === currentMobileSlide) dot.classList.add('active');
-            else dot.classList.remove('active');
-        });
+        }
     }
 
-    function moveMobileSlide(dir) {
-        clearInterval(mobileSlideInterval);
-        showMobileSlide(currentMobileSlide + dir);
-        startMobileAutoSlide();
+    if (count($allScreens) === 0) {
+        $fallbackList = [];
+        if (is_array($project->gallery_images)) {
+            foreach ($project->gallery_images as $g) {
+                $r = $resolveImg($g);
+                if ($r && !in_array($r, $fallbackList, true)) $fallbackList[] = $r;
+            }
+        }
+        $mainResolved = $resolveImg($project->image);
+        if ($mainResolved && !in_array($mainResolved, $fallbackList, true)) {
+            array_unshift($fallbackList, $mainResolved);
+        }
+        if (count($fallbackList) === 0) {
+            $fallbackList[] = asset('images/hero-workstation.jpg');
+        }
+        foreach ($fallbackList as $fIdx => $url) {
+            $allScreens[] = [
+                'url' => $url,
+                'app_slug' => 'all',
+                'app_name' => $project->title,
+                'label' => 'Screen ' . str_pad($fIdx + 1, 2, '0', STR_PAD_LEFT),
+            ];
+        }
     }
 
-    function goToMobileSlide(index) {
-        clearInterval(mobileSlideInterval);
-        showMobileSlide(index);
-        startMobileAutoSlide();
-    }
+    $heroScreen = $allScreens[0];
+    $techs = is_array($project->technologies) ? $project->technologies : [];
+    $categoryName = $project->service->service_name ?? 'Software Engineering';
+@endphp
 
-    function startMobileAutoSlide() {
-        mobileSlideInterval = setInterval(() => {
-            showMobileSlide(currentMobileSlide + 1);
-        }, 4400);
-    }
+<!-- 1. Project Hero & Breadcrumb -->
+<section class="border-b border-border-subtle bg-surface py-14 lg:py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8 space-y-8">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div class="space-y-4 max-w-3xl">
+                <nav class="flex items-center gap-2 font-mono text-mono-sm text-text-secondary" aria-label="Breadcrumb">
+                    <a href="{{ url('/') }}" class="hover:text-on-surface transition-colors">Home</a>
+                    <span>/</span>
+                    <a href="{{ route('projects.index') }}" class="hover:text-on-surface transition-colors">Portfolio</a>
+                    <span>/</span>
+                    <span class="text-primary">{{ $project->title }}</span>
+                </nav>
 
-    document.addEventListener("DOMContentLoaded", function() {
-        showWebSlide(0);
-        showMobileSlide(0);
-        startWebAutoSlide();
-        startMobileAutoSlide();
-    });
-</script>
-
-{{-- ═══════════════════════════════════════
-     SYSTEM SPECIFICATIONS & ARCHITECTURE DETAILS
-═══════════════════════════════════════ --}}
-<section style="padding: 0 1.5rem 4rem;">
-    <div style="max-width: 1200px; margin: 0 auto;">
-        <div class="specs-card-container">
-            <div class="specs-header">
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span class="text-xs font-mono font-bold uppercase tracking-widest text-zinc-300">Technical Specifications & System Overview</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-block rounded bg-primary-tint px-3 py-1 font-mono text-mono-sm text-on-primary-tint">
+                        {{ $categoryName }}
+                    </span>
+                    @if ($hasMultiApps)
+                        <span class="inline-flex items-center gap-1 rounded-full bg-primary-action px-3 py-1 font-mono text-mono-sm font-semibold text-white">
+                            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">apps</span>
+                            <span>{{ count($normalizedApps) }} Apps Suite</span>
+                        </span>
+                    @endif
                 </div>
-                <span class="px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-800/60 text-emerald-400 text-[10px] font-mono font-bold">
-                    ENTERPRISE STABLE
+
+                <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface">
+                    {{ $project->title }}
+                </h1>
+
+                @if ($project->short_description)
+                    <p class="font-body text-body-lg text-text-secondary">
+                        {{ $project->short_description }}
+                    </p>
+                @endif
+            </div>
+
+            <!-- Action Buttons (Single or Multi-App Dynamic Live Links) -->
+            <div class="flex flex-wrap items-center gap-3 shrink-0" id="dnr-live-actions">
+                @if ($hasMultiApps)
+                    @foreach ($normalizedApps as $app)
+                        @if (!empty($app['url']))
+                            <a href="{{ $app['url'] }}"
+                               target="_blank"
+                               rel="noopener"
+                               data-app-live="{{ $app['slug'] }}"
+                               class="dnr-app-live-btn inline-flex items-center gap-2 rounded-full bg-primary-action px-5 py-2.5 font-label text-label-md text-on-primary-action transition-colors">
+                                <span>{{ $app['name'] }}</span>
+                                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">open_in_new</span>
+                            </a>
+                        @endif
+                    @endforeach
+                @elseif (!empty($project->project_url))
+                    <a href="{{ $project->project_url }}" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-2 rounded-full bg-primary-action px-6 py-3 font-label text-label-md text-on-primary-action transition-colors">
+                        <span>Visit Live Project</span>
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                    </a>
+                @endif
+                <a href="{{ route('projects.index') }}"
+                   class="inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface-card px-5 py-2.5 font-label text-label-md text-on-surface hover:border-primary/60 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                    <span>Back to Portfolio</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Multi-App Switcher Tabs (All + Each App Name) -->
+        @if ($hasMultiApps)
+            <div class="rounded-2xl border border-border-subtle bg-surface-card p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter screens by app">
+                    <button type="button"
+                            data-app-tab="all"
+                            aria-selected="true"
+                            class="dnr-app-tab rounded-full border border-primary/60 bg-primary-tint px-4 py-2 font-label text-label-md text-on-primary-tint transition-colors">
+                        All ({{ count($allScreens) }})
+                    </button>
+                    @foreach ($normalizedApps as $app)
+                        <button type="button"
+                                data-app-tab="{{ $app['slug'] }}"
+                                aria-selected="false"
+                                class="dnr-app-tab rounded-full border border-border-subtle bg-surface px-4 py-2 font-label text-label-md text-text-secondary hover:border-border-strong hover:text-on-surface transition-colors">
+                            {{ $app['name'] }} ({{ count($app['screenshots']) }})
+                        </button>
+                    @endforeach
+                </div>
+                <span id="dnr-active-app-label" class="font-mono text-mono-sm text-primary">
+                    Showing all {{ count($normalizedApps) }} apps
                 </span>
             </div>
+        @endif
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 md:p-8">
-                <!-- 🌐 Web Platform Specifications -->
-                <div class="spec-block">
-                    <div class="flex items-center gap-2.5 mb-4 border-b border-zinc-800/80 pb-3">
-                        <div class="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center text-emerald-400">
-                            <i class="fas fa-globe text-sm"></i>
-                        </div>
-                        <div>
-                            <h4 class="text-sm font-bold text-white font-serif-display">Web Application Platform</h4>
-                            <span class="text-[10px] text-zinc-500 font-mono">Desktop & Browser Portal</span>
-                        </div>
-                    </div>
-                    
-                    <ul class="spec-list">
-                        <li>
-                            <span class="spec-label">System Name:</span>
-                            <span class="spec-val text-white">{{ $project->title }} Web Edition</span>
-                        </li>
-                        <li>
-                            <span class="spec-label">Version:</span>
-                            <span class="spec-val text-emerald-400 font-mono">v2.4.0 (Production Stable)</span>
-                        </li>
-                        <li>
-                            <span class="spec-label">Theme & Palette:</span>
-                            <span class="spec-val text-zinc-300">Dark Titanium (#09090b) + Emerald (#10b981) Accents</span>
-                        </li>
-                        <li>
-                            <span class="spec-label">Core Tech Stack:</span>
-                            <span class="spec-val text-zinc-300">React.js, Next.js, Laravel 11 REST API, Tailwind CSS</span>
-                        </li>
-                        <li>
-                            <span class="spec-label">Web Features:</span>
-                            <span class="spec-val text-zinc-400">Real-time Analytics Dashboard, High-speed SSR, Role-based Access</span>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- 📱 Mobile App Specifications -->
-                <div class="spec-block">
-                    <div class="flex items-center gap-2.5 mb-4 border-b border-zinc-800/80 pb-3">
-                        <div class="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-700 flex items-center justify-center text-indigo-400">
-                            <i class="fas fa-mobile-alt text-sm"></i>
-                        </div>
-                        <div>
-                            <h4 class="text-sm font-bold text-white font-serif-display">Mobile Application Suite</h4>
-                            <span class="text-[10px] text-zinc-500 font-mono">iOS & Android App</span>
-                        </div>
-                    </div>
-                    
-                    <ul class="spec-list">
-                        <li>
-                            <span class="spec-label">System Name:</span>
-                            <span class="spec-val text-white">{{ $project->title }} Mobile Companion</span>
-                        </li>
-                        <li>
-                            <span class="spec-label">Version:</span>
-                            <span class="spec-val text-indigo-400 font-mono">v2.1.0 (App Store & Play Store)</span>
-                        </li>
-                        <li>
-                            <span class="spec-label">Theme & Consistency:</span>
-                            <span class="spec-val text-zinc-300">Synchronized Dark Mode Theme with Haptic Feedback</span>
-                        </li>
-                        <li>
-                            <span class="spec-label">Core Tech Stack:</span>
-                            <span class="spec-val text-zinc-300">Flutter 3.x, Dart, Biometric SDK, Firebase Push API</span>
-                        </li>
-                        <li>
-                            <span class="spec-label">Mobile Features:</span>
-                            <span class="spec-val text-zinc-400">FaceID/TouchID Login, Push Notifications, Offline Data Sync</span>
-                        </li>
-                    </ul>
-                </div>
+        <!-- Interactive Hero Stage + Thumbnail Switcher (Zero Cropping, Opens in New Tab) -->
+        <div class="space-y-4">
+            <div class="overflow-hidden rounded-2xl border border-border-subtle bg-[#030712] p-4">
+                <a href="{{ $heroScreen['url'] }}"
+                   target="_blank"
+                   rel="noopener"
+                   id="dnr-hero-preview-link"
+                   class="group relative flex w-full items-center justify-center overflow-hidden rounded-xl focus:outline-none min-h-[320px] max-h-[540px]">
+                    <img id="dnr-hero-preview-img"
+                         src="{{ $heroScreen['url'] }}"
+                         alt="{{ $project->title }} — {{ $heroScreen['label'] }}"
+                         class="max-h-[500px] max-w-full w-auto h-auto rounded-lg object-contain transition-transform duration-300 group-hover:scale-[1.01]">
+                    <span id="dnr-hero-screen-badge"
+                          class="absolute top-3 left-3 rounded-full border border-border-strong bg-surface/90 px-3.5 py-1 font-mono text-mono-sm text-on-surface backdrop-blur">
+                        {{ $heroScreen['label'] }}
+                    </span>
+                    <span class="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface/90 px-4 py-1.5 font-mono text-mono-sm text-on-surface backdrop-blur group-hover:border-primary group-hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                        <span>Open Image in New Tab</span>
+                    </span>
+                </a>
             </div>
 
-            <!-- Overview & Architectural Summary -->
-            <div class="border-t border-zinc-800/80 p-6 md:p-8 bg-zinc-950/60">
-                <h4 class="text-sm font-bold text-white mb-2 font-serif-display flex items-center gap-2">
-                    <i class="fas fa-layer-group text-emerald-400 text-xs"></i> System Architecture & Dual-Platform Overview
-                </h4>
-                <p class="text-xs text-zinc-400 leading-relaxed font-body">
-                    {{ $project->short_description ?? 'A unified digital product ecosystem seamlessly connecting web portal management with high-performance mobile application workflows.' }} Both web and mobile applications share a central cloud backend API infrastructure ensuring real-time data synchronization, enterprise-level security, and responsive UI performance across all screen resolutions.
+            @if (count($allScreens) > 1)
+                <div class="flex items-center gap-3 overflow-x-auto pb-1" id="dnr-thumb-strip">
+                    @foreach ($allScreens as $sIdx => $screen)
+                        <button type="button"
+                                data-thumb-index="{{ $sIdx }}"
+                                data-thumb-src="{{ $screen['url'] }}"
+                                data-thumb-label="{{ $screen['label'] }}"
+                                data-app-slug="{{ $screen['app_slug'] }}"
+                                class="dnr-thumb-btn shrink-0 h-20 w-28 rounded-xl border {{ $sIdx === 0 ? 'border-primary ring-2 ring-primary/35' : 'border-border-subtle hover:border-border-strong' }} bg-[#030712] p-1.5 flex items-center justify-center transition-all">
+                            <img src="{{ $screen['url'] }}"
+                                 alt="{{ $screen['label'] }}"
+                                 loading="lazy"
+                                 class="max-h-full max-w-full w-auto h-auto rounded object-contain">
+                        </button>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
+        <!-- Project Information Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-xl border border-border-subtle bg-surface-card p-5">
+                <span class="font-mono text-mono-sm text-text-secondary block">CATEGORY</span>
+                <p class="mt-1 font-title text-title-sm text-on-surface">{{ $categoryName }}</p>
+            </div>
+            <div class="rounded-xl border border-border-subtle bg-surface-card p-5">
+                <span class="font-mono text-mono-sm text-text-secondary block">STATUS</span>
+                <p class="mt-1 font-title text-title-sm text-primary capitalize">{{ $project->status ?? 'Completed' }}</p>
+            </div>
+            <div class="rounded-xl border border-border-subtle bg-surface-card p-5">
+                <span class="font-mono text-mono-sm text-text-secondary block">{{ $hasMultiApps ? 'APPS INCLUDED' : 'SCREENSHOTS' }}</span>
+                <p class="mt-1 font-title text-title-sm text-on-surface">
+                    {{ $hasMultiApps ? count($normalizedApps) . ' Apps (' . count($allScreens) . ' Screens)' : count($allScreens) . ' Full Screens' }}
+                </p>
+            </div>
+            <div class="rounded-xl border border-border-subtle bg-surface-card p-5">
+                <span class="font-mono text-mono-sm text-text-secondary block">DELIVERY</span>
+                <p class="mt-1 font-title text-title-sm text-on-surface">DnrCodex Engineering</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Full Project Screenshots Gallery (Filterable by App, Opens in New Tab) -->
+@if (count($allScreens) > 1)
+<section class="border-b border-border-subtle bg-surface-secondary py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">SCREENSHOT GALLERY</span>
+                <h2 class="mt-2 font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
+                    Explore All {{ count($allScreens) }} Screens
+                </h2>
+                <p class="mt-2 font-body text-body-md text-text-secondary">
+                    Click any screen below to open the full-resolution screenshot in a new tab.
                 </p>
             </div>
         </div>
-    </div>
-</section>
 
-{{-- ═══════════════════════════════════════
-     CASE STUDY CONTENT
-═══════════════════════════════════════ --}}
-<section style="padding: 0 1.5rem 6rem;">
-    <div style="max-width: 1200px; margin: 0 auto;">
-        <div class="row g-5">
-            {{-- Left column --}}
-            <div class="col-12 col-lg-8">
-                
-                {{-- Challenge --}}
-                <div style="margin-bottom: 3.5rem;">
-                    <h3 class="case-title">The Challenge</h3>
-                    <p class="case-p">
-                        {{ $project->challenge }}
-                    </p>
-                </div>
-
-                {{-- Solution --}}
-                <div style="margin-bottom: 3.5rem;">
-                    <h3 class="case-title">Our Solution</h3>
-                    <p class="case-p">
-                        {{ $project->solution }}
-                    </p>
-                </div>
-
-                {{-- Outcome --}}
-                <div>
-                    <h3 class="case-title">The Outcome</h3>
-                    <p class="case-p">
-                        {{ $project->outcome }}
-                    </p>
-                </div>
-
-            </div>
-
-            {{-- Right column --}}
-            <div class="col-12 col-lg-4">
-                <div class="sidebar-card">
-                    <span class="sec-label">Stack & Tools</span>
-                    <h4 style="color:#fff; font-size:1.1rem; font-weight:700; margin-bottom:1.25rem; font-family:'Cormorant Garamond',serif;">
-                        Technologies Used
-                    </h4>
-                    <div style="margin-bottom: 2rem;">
-                        @foreach($project->tech as $t)
-                            <span class="tech-badge">{{ $t }}</span>
-                        @endforeach
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="dnr-gallery-grid">
+            @foreach ($allScreens as $sIdx => $screen)
+                <a href="{{ $screen['url'] }}"
+                   target="_blank"
+                   rel="noopener"
+                   data-app-slug="{{ $screen['app_slug'] }}"
+                   class="dnr-gallery-card group relative block overflow-hidden rounded-xl border border-border-subtle bg-[#030712] p-4 hover:border-primary/60 transition-all text-left">
+                    <div class="h-72 w-full flex items-center justify-center overflow-hidden">
+                        <img src="{{ $screen['url'] }}"
+                             alt="{{ $project->title }} — {{ $screen['label'] }}"
+                             loading="lazy"
+                             class="max-h-full max-w-full w-auto h-auto rounded-lg object-contain group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
-
-                    <hr style="border-color:rgba(39,39,42,0.8); margin: 2rem 0;">
-
-                    <span class="sec-label">Project Scope</span>
-                    <ul style="color:#71717a; font-size:0.8rem; line-height:2.2; padding-left:1.2rem; margin:0;">
-                        <li>Full Architecture & Deployment</li>
-                        <li>High-Fidelity UI Customization</li>
-                        <li>API Engineering & Integrations</li>
-                        <li>Automated Testing & QA</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- ═══════════════════════════════════════
-     RELATED PROJECTS
-═══════════════════════════════════════ --}}
-<section style="padding: 6rem 0; border-top: 1px solid rgba(39,39,42,0.5); background: rgba(9,9,11,0.2);">
-    <div style="max-width: 1200px; margin: 0 auto; padding: 0 1.5rem;">
-        
-        <div class="text-center mb-5">
-            <span class="sec-label">Portfolio</span>
-            <h2 style="font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 600; color: #fff; font-family: 'Cormorant Garamond', serif; margin: 0;">
-                Other Case <span style="color:#71717a; font-style:italic; font-weight:400;">Studies</span>
-            </h2>
-        </div>
-
-        <div class="row g-4">
-            @foreach($others as $other)
-                <div class="col-12 col-md-4">
-                    <a href="{{ route('projects.show', $other['id']) }}" class="related-card">
-                        <img src="{{ $other['image'] }}" alt="{{ $other['title'] }}" class="related-img">
-                        <div class="related-body">
-                            <span class="related-tag">{{ $other['tag'] }}</span>
-                            <h4 class="related-title">{{ $other['title'] }}</h4>
-                            <span class="related-link">
-                                Read Case Study <i class="fas fa-arrow-right" style="font-size:7px;"></i>
-                            </span>
-                        </div>
-                    </a>
-                </div>
+                    <div class="mt-3 pt-3 border-t border-border-subtle flex items-center justify-between gap-2">
+                        <span class="font-mono text-mono-sm text-text-secondary truncate">{{ $screen['label'] }}</span>
+                        <span class="inline-flex items-center gap-1 font-mono text-mono-sm text-primary shrink-0">
+                            <span>Open</span>
+                            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>
+                        </span>
+                    </div>
+                </a>
             @endforeach
         </div>
+    </div>
+</section>
+@endif
 
+<!-- 3. Project Overview & Technology Stack -->
+<section class="border-b border-border-subtle bg-surface py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div class="lg:col-span-7 space-y-5">
+            <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">PROJECT OVERVIEW</span>
+            <h2 class="font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
+                Scope, Architecture &amp; Execution
+            </h2>
+            <div class="font-body text-body-md text-text-secondary space-y-4 leading-relaxed">
+                {!! $project->description ?: '<p>' . e($project->short_description) . '</p>' !!}
+            </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-6">
+            @if (count($techs))
+                <div class="rounded-xl border border-border-subtle bg-surface-card p-6 space-y-4">
+                    <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">TECHNOLOGY STACK</span>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach ($techs as $t)
+                            <span class="rounded-lg border border-border-subtle bg-surface px-3.5 py-2 font-mono text-mono-sm text-on-surface">
+                                {{ $t }}
+                            </span>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            @if ($hasMultiApps)
+                <div class="rounded-xl border border-border-subtle bg-surface-card p-6 space-y-4">
+                    <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">LIVE APP LINKS</span>
+                    <div class="space-y-2.5">
+                        @foreach ($normalizedApps as $app)
+                            <a href="{{ $app['url'] }}" target="_blank" rel="noopener"
+                               class="flex items-center justify-between rounded-lg border border-border-subtle bg-surface px-4 py-3 hover:border-primary/60 transition-colors">
+                                <span class="font-title text-title-sm text-on-surface">{{ $app['name'] }}</span>
+                                <span class="inline-flex items-center gap-1 font-mono text-mono-sm text-primary">
+                                    <span>Play Store</span>
+                                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>
+                                </span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            <div class="rounded-xl border border-border-subtle bg-surface-card p-6 space-y-4">
+                <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">KEY DELIVERABLES</span>
+                <ul class="space-y-2.5 font-body text-body-sm text-text-secondary">
+                    <li class="flex items-center gap-2.5">
+                        <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">check_circle</span>
+                        <span>Responsive UI/UX optimized for desktop &amp; mobile devices</span>
+                    </li>
+                    <li class="flex items-center gap-2.5">
+                        <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">check_circle</span>
+                        <span>Clean backend architecture with secure API &amp; database layer</span>
+                    </li>
+                    <li class="flex items-center gap-2.5">
+                        <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">check_circle</span>
+                        <span>Production deployment, speed optimization &amp; QA verification</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
     </div>
 </section>
 
+<!-- 4. Related Projects -->
+@if (isset($others) && $others->count() > 0)
+<section class="border-b border-border-subtle bg-surface-secondary py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">MORE WORK</span>
+                <h2 class="mt-2 font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
+                    Related Projects
+                </h2>
+            </div>
+            <a href="{{ route('projects.index') }}" class="inline-flex items-center gap-1.5 font-label text-label-md text-primary hover:text-on-surface transition-colors">
+                <span>View All Projects</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            @foreach ($others as $rel)
+                @php
+                    $relImg = $rel->image
+                        ? (\Illuminate\Support\Str::startsWith($rel->image, ['http://', 'https://']) ? $rel->image : asset('storage/' . $rel->image))
+                        : asset('images/hero-workstation.jpg');
+                    $relApps = is_array($rel->apps_data) ? count($rel->apps_data) : 0;
+                @endphp
+                <article class="group overflow-hidden rounded-xl border border-border-subtle bg-surface-card hover:border-primary/50 transition-all flex flex-col">
+                    <div class="relative h-56 w-full overflow-hidden bg-[#030712] border-b border-border-subtle p-3 flex items-center justify-center">
+                        @if ($relApps > 1)
+                            <span class="absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-primary-action px-3 py-1 font-mono text-[11px] font-semibold text-white">
+                                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">apps</span>
+                                <span>{{ $relApps }} Apps</span>
+                            </span>
+                        @endif
+                        <img src="{{ $relImg }}" alt="{{ $rel->title }}" loading="lazy" class="max-h-full max-w-full w-auto h-auto rounded-lg object-contain group-hover:scale-[1.03] transition-transform duration-300">
+                    </div>
+                    <div class="p-6 flex flex-col flex-1 justify-between space-y-4">
+                        <div class="space-y-2">
+                            <span class="inline-block rounded bg-primary-tint px-2.5 py-1 font-mono text-mono-sm text-on-primary-tint">
+                                {{ $rel->service->service_name ?? 'Project' }}
+                            </span>
+                            <h3 class="font-title text-title-md text-on-surface group-hover:text-primary transition-colors">
+                                {{ $rel->title }}
+                            </h3>
+                        </div>
+                        <a href="{{ route('projects.show', $rel->slug ?: $rel->id) }}"
+                           class="inline-flex items-center gap-1.5 font-label text-label-md text-primary hover:text-on-surface transition-colors">
+                            <span>View Project</span>
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                        </a>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+<!-- 5. CTA -->
+<section class="bg-surface py-20">
+    <div class="mx-auto max-w-4xl px-6 lg:px-8 text-center space-y-6">
+        <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">BUILD SOMETHING SIMILAR</span>
+        <h2 class="font-headline text-headline-md-mobile md:text-headline-lg text-on-surface">
+            Need a Custom Web Platform or Mobile App Like This?
+        </h2>
+        <div class="pt-2">
+            <a href="{{ url('/contact') }}"
+               class="inline-flex items-center gap-2 rounded-full bg-primary-action px-8 py-3.5 font-label text-label-md text-on-primary-action transition-colors">
+                <span>Start a Project</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+        </div>
+    </div>
+</section>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const heroImg = document.getElementById('dnr-hero-preview-img');
+        const heroLink = document.getElementById('dnr-hero-preview-link');
+        const heroBadge = document.getElementById('dnr-hero-screen-badge');
+        const thumbBtns = Array.from(document.querySelectorAll('.dnr-thumb-btn'));
+        const galleryCards = Array.from(document.querySelectorAll('.dnr-gallery-card'));
+        const appTabs = Array.from(document.querySelectorAll('.dnr-app-tab'));
+        const appLiveBtns = Array.from(document.querySelectorAll('.dnr-app-live-btn'));
+        const activeLabel = document.getElementById('dnr-active-app-label');
+
+        function selectThumb(btn) {
+            if (!btn) return;
+            const src = btn.getAttribute('data-thumb-src');
+            const label = btn.getAttribute('data-thumb-label') || '';
+            if (heroImg && src) {
+                heroImg.src = src;
+                heroImg.alt = label;
+            }
+            if (heroLink && src) heroLink.href = src;
+            if (heroBadge && label) heroBadge.textContent = label;
+
+            thumbBtns.forEach((b) => {
+                b.classList.remove('border-primary', 'ring-2', 'ring-primary/35');
+                b.classList.add('border-border-subtle');
+            });
+            btn.classList.add('border-primary', 'ring-2', 'ring-primary/35');
+            btn.classList.remove('border-border-subtle');
+        }
+
+        thumbBtns.forEach((btn) => {
+            btn.addEventListener('click', () => selectThumb(btn));
+        });
+
+        // Multi-App Tab Switcher (All + Individual App Tabs)
+        appTabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const selectedSlug = tab.getAttribute('data-app-tab');
+
+                appTabs.forEach((t) => {
+                    t.setAttribute('aria-selected', 'false');
+                    t.classList.remove('border-primary/60', 'bg-primary-tint', 'text-on-primary-tint');
+                    t.classList.add('border-border-subtle', 'bg-surface', 'text-text-secondary');
+                });
+                tab.setAttribute('aria-selected', 'true');
+                tab.classList.add('border-primary/60', 'bg-primary-tint', 'text-on-primary-tint');
+                tab.classList.remove('border-border-subtle', 'bg-surface', 'text-text-secondary');
+
+                // Filter Live Play Store buttons
+                appLiveBtns.forEach((liveBtn) => {
+                    const slug = liveBtn.getAttribute('data-app-live');
+                    liveBtn.classList.toggle('hidden', selectedSlug !== 'all' && slug !== selectedSlug);
+                });
+
+                // Filter Thumbnails & auto-select first visible thumbnail
+                let firstVisibleThumb = null;
+                thumbBtns.forEach((thumb) => {
+                    const slug = thumb.getAttribute('data-app-slug');
+                    const show = selectedSlug === 'all' || slug === selectedSlug;
+                    thumb.classList.toggle('hidden', !show);
+                    if (show && !firstVisibleThumb) firstVisibleThumb = thumb;
+                });
+                if (firstVisibleThumb) selectThumb(firstVisibleThumb);
+
+                // Filter Gallery Grid
+                galleryCards.forEach((card) => {
+                    const slug = card.getAttribute('data-app-slug');
+                    card.classList.toggle('hidden', selectedSlug !== 'all' && slug !== selectedSlug);
+                });
+
+                if (activeLabel) {
+                    activeLabel.textContent = selectedSlug === 'all'
+                        ? 'Showing all apps'
+                        : 'Filtered: ' + tab.textContent.trim();
+                }
+            });
+        });
+    })();
+</script>
+@endpush

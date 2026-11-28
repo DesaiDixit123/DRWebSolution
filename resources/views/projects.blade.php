@@ -1,380 +1,233 @@
 @extends('layouts.app')
 
-@section('title', 'Portfolio — DnrCodex')
+@section('title', 'Portfolio — 18+ Live Web & Flutter App Projects | DnrCodex')
+@section('meta_description', 'Browse 18+ real web platforms, multi-app Flutter ecosystems (BamBam Cabs, ChatNest, Khushi Times, Vedikvani, WorkNest Pro), and custom software delivered by DnrCodex.')
+@section('meta_keywords', 'DnrCodex portfolio, Flutter app portfolio India, Laravel React web projects, BamBam Cabs app, ChatNest app, Khushi Times app, software case studies Ahmedabad')
 
 @section('content')
+@php
+    $featuredProject = $projects->first();
+    $featuredImg = ($featuredProject && $featuredProject->image)
+        ? (\Illuminate\Support\Str::startsWith($featuredProject->image, ['http://', 'https://']) ? $featuredProject->image : asset('storage/' . $featuredProject->image))
+        : asset('images/hero-workstation.jpg');
+    $featuredTechs = ($featuredProject && is_array($featuredProject->technologies)) ? array_slice($featuredProject->technologies, 0, 5) : [];
+@endphp
 
-<style>
-    /* ── Hero ── */
-    .projects-hero {
-        position: relative;
-        min-height: 300px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        background: transparent;
-    }
-    .projects-hero-glow-r {
-        position: absolute; top: -80px; right: -15%;
-        width: 500px; height: 500px;
-        background: radial-gradient(ellipse, rgba(39,39,42,0.3) 0%, transparent 70%);
-        pointer-events: none;
-    }
-    .projects-hero-glow-l {
-        position: absolute; bottom: -80px; left: -10%;
-        width: 400px; height: 400px;
-        background: radial-gradient(ellipse, rgba(24,24,27,0.5) 0%, transparent 70%);
-        pointer-events: none;
-    }
-
-    /* ── Filter Pills ── */
-    .filter-btn {
-        display: inline-block;
-        padding: 7px 18px;
-        border-radius: 9999px;
-        border: 1px solid rgba(63,63,70,0.6);
-        background: transparent;
-        color: #71717a;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-    .filter-btn:hover, .filter-btn.active {
-        background: rgba(255,255,255,0.07);
-        border-color: rgba(161,161,170,0.4);
-        color: #fff;
-    }
-
-    /* ── Project Cards ── */
-    .project-card {
-        background: rgba(9,9,11,0.7);
-        border: 1px solid rgba(39,39,42,0.8);
-        border-radius: 18px;
-        overflow: hidden;
-        transition: transform 0.35s cubic-bezier(.22,.68,0,1.2), border-color 0.3s, box-shadow 0.3s;
-        position: relative;
-    }
-    .project-card:hover {
-        transform: translateY(-8px);
-        border-color: rgba(63,63,70,0.9);
-        box-shadow: 0 24px 60px rgba(0,0,0,0.5);
-    }
-    .project-card-img {
-        width: 100%;
-        height: 230px;
-        object-fit: cover;
-        display: block;
-        transition: transform 0.5s ease;
-    }
-    .project-card:hover .project-card-img { transform: scale(1.04); }
-    .project-img-wrap { overflow: hidden; }
-
-    .project-card-body { padding: 1.5rem; }
-    .project-tag {
-        display: inline-block;
-        font-size: 10px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-        color: #52525b;
-        background: rgba(39,39,42,0.5);
-        border: 1px solid rgba(63,63,70,0.4);
-        padding: 3px 10px;
-        border-radius: 9999px;
-        margin-bottom: 0.75rem;
-    }
-    .project-title {
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: #fff;
-        font-family: 'Cormorant Garamond', serif;
-        margin-bottom: 0.5rem;
-        line-height: 1.3;
-    }
-    .project-desc {
-        font-size: 0.8rem;
-        color: #52525b;
-        line-height: 1.65;
-        margin-bottom: 1.25rem;
-    }
-    .project-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        font-size: 10px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: #71717a;
-        border: 1px solid rgba(63,63,70,0.6);
-        padding: 8px 16px;
-        border-radius: 9999px;
-        text-decoration: none;
-        transition: all 0.2s;
-    }
-    .project-link:hover {
-        background: rgba(255,255,255,0.05);
-        border-color: rgba(161,161,170,0.4);
-        color: #fff;
-        text-decoration: none;
-        gap: 10px;
-    }
-
-    /* ── Featured row (large card) ── */
-    .project-card-featured .project-card-img { height: 340px; }
-
-    /* Right-side card fills full height with stretching image */
-    .project-card-fill {
-        display: flex !important;
-        flex-direction: column !important;
-    }
-    .project-card-fill .project-img-wrap {
-        flex: 1;
-        min-height: 0;
-    }
-    .project-card-fill .project-card-img {
-        height: 100% !important;
-        min-height: 180px;
-    }
-
-    /* ── Stats ── */
-    .stat-pill {
-        display: flex; flex-direction: column; align-items: center; gap: 4px;
-        padding: 18px 26px;
-        background: rgba(9,9,11,0.5);
-        border: 1px solid rgba(39,39,42,0.7);
-        border-radius: 14px;
-        flex: 1; min-width: 120px;
-    }
-    .stat-pill .number { font-size: 1.75rem; font-weight: 800; color: #fff; line-height: 1; font-family: 'Outfit', sans-serif; }
-    .stat-pill .label  { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: #52525b; }
-
-    /* ── Misc ── */
-    .sec-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2em; color: #52525b; display: block; margin-bottom: 0.85rem; }
-    .hero-bc a { color: #52525b; text-decoration: none; font-weight: 600; }
-    .hero-bc a:hover { color: #a1a1aa; }
-    .hero-bc span { color: #3f3f46; margin: 0 10px; }
-</style>
-
-{{-- ═══════════════════════════════════════
-     HERO
-═══════════════════════════════════════ --}}
-<section class="projects-hero">
-    <div class="projects-hero-glow-r"></div>
-    <div class="projects-hero-glow-l"></div>
-    <div class="text-center px-4" style="z-index:10; padding-top:2rem; padding-bottom:3rem;">
-        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-4"
-             style="border:1px solid rgba(63,63,70,0.6); border-radius:9999px; background:rgba(9,9,11,0.4); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.2em; color:#71717a;">
-            <span style="width:6px;height:6px;border-radius:50%;background:#52525b;display:inline-block;"></span>
-            Selected Works
-        </div>
-        <h1 style="font-size:clamp(2.8rem,6vw,4.8rem); font-weight:600; color:#fff; line-height:1.05; font-family:'Cormorant Garamond',serif; margin-bottom:1.2rem; letter-spacing:-0.01em;">
-            Our <span style="color:#71717a; font-style:italic; font-weight:400;">Portfolio</span>
+<!-- 1. Hero Section -->
+<section class="border-b border-border-subtle bg-surface py-16 lg:py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8 space-y-5">
+        <nav class="flex items-center gap-2 font-mono text-mono-sm text-text-secondary" aria-label="Breadcrumb">
+            <a href="{{ url('/') }}" class="hover:text-on-surface transition-colors">Home</a>
+            <span>/</span>
+            <span class="text-primary">Portfolio</span>
+        </nav>
+        <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block border-l-2 border-primary pl-3">
+            OUR WORK
+        </span>
+        <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface max-w-3xl">
+            Projects Built for Real Businesses.
         </h1>
-        <p style="font-size:1rem; color:#52525b; max-width:480px; margin:0 auto 2.5rem; line-height:1.7;">
-            A curated showcase of digital products we've engineered — from nimble startups to enterprise-scale platforms.
+        <p class="font-body text-body-lg text-text-secondary max-w-2xl">
+            Explore {{ $projects->count() }} live web platforms, Flutter mobile apps, e-commerce stores, and custom business applications delivered by our engineering team.
         </p>
-        <div class="hero-bc" style="font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase;">
-            <a href="{{ url('/') }}">Home</a><span>/</span><span style="color:#71717a;">Portfolio</span>
-        </div>
     </div>
 </section>
 
-{{-- ═══════════════════════════════════════
-     STATS
-═══════════════════════════════════════ --}}
-<section style="border-top:1px solid rgba(39,39,42,0.5); padding:2.5rem 0;">
-    <div style="max-width:860px; margin:0 auto; padding:0 1.5rem;">
-        <div class="d-flex flex-wrap justify-content-center gap-3">
-            <div class="stat-pill"><span class="number">150+</span><span class="label">Projects Delivered</span></div>
-            <div class="stat-pill"><span class="number">98%</span><span class="label">On-Time Delivery</span></div>
-            <div class="stat-pill"><span class="number">40+</span><span class="label">Industries Served</span></div>
-            <div class="stat-pill"><span class="number">6+</span><span class="label">Years Experience</span></div>
+<!-- 2. Featured Project Spotlight (12-Column Split Card) -->
+@if ($featuredProject)
+<section class="border-b border-border-subtle bg-surface-secondary py-16">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block mb-5">FEATURED CASE STUDY</span>
+        <div class="grid grid-cols-1 lg:grid-cols-12 overflow-hidden rounded-2xl border border-border-subtle bg-surface-card">
+            <div class="lg:col-span-7 bg-[#030712] overflow-hidden p-4 flex items-center justify-center min-h-[320px] max-h-[440px]">
+                <img src="{{ $featuredImg }}"
+                     alt="{{ $featuredProject->title }}"
+                     class="max-h-[400px] max-w-full w-auto h-auto rounded-lg object-contain">
+            </div>
+            <div class="lg:col-span-5 p-8 flex flex-col justify-between space-y-6">
+                <div class="space-y-4">
+                    <span class="inline-block rounded bg-primary-tint px-3 py-1 font-mono text-mono-sm text-on-primary-tint">
+                        {{ $featuredProject->service->service_name ?? 'Featured Project' }}
+                    </span>
+                    <h2 class="font-headline text-headline-sm text-on-surface">
+                        {{ $featuredProject->title }}
+                    </h2>
+                    <p class="font-body text-body-md text-text-secondary">
+                        {{ $featuredProject->short_description ?: \Illuminate\Support\Str::limit(strip_tags($featuredProject->description), 180) }}
+                    </p>
+                    @if (count($featuredTechs))
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            @foreach ($featuredTechs as $t)
+                                <span class="rounded border border-border-subtle bg-surface px-2.5 py-1 font-mono text-mono-sm text-text-secondary">{{ $t }}</span>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-border-subtle">
+                    <a href="{{ route('projects.show', $featuredProject->slug ?: $featuredProject->id) }}"
+                       class="inline-flex items-center gap-2 rounded-full bg-primary-action px-6 py-2.5 font-label text-label-md text-on-primary-action hover:bg-primary hover:text-on-primary transition-colors">
+                        <span>View Case Study</span>
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                    </a>
+                    @if (!empty($featuredProject->project_url))
+                        <a href="{{ $featuredProject->project_url }}" target="_blank" rel="noopener"
+                           class="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface px-5 py-2.5 font-label text-label-md text-on-surface hover:border-primary/60 transition-colors">
+                            <span>Live Site</span>
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                        </a>
+                    @endif
+                </div>
+            </div>
         </div>
     </div>
 </section>
+@endif
 
-{{-- ═══════════════════════════════════════
-     PROJECTS GRID
-═══════════════════════════════════════ --}}
-<section style="padding:5rem 0; border-top:1px solid rgba(39,39,42,0.5);">
-    <div style="max-width:1200px; margin:0 auto; padding:0 1.5rem;">
-
-        <!-- Section Heading -->
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-end mb-5 gap-4">
+<!-- 3. All Projects Filterable Grid -->
+<section class="border-b border-border-subtle bg-surface py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="mb-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-                <span class="sec-label">Our Portfolio</span>
-                <h2 style="font-size:clamp(1.9rem,3.5vw,2.9rem); font-weight:600; color:#fff; font-family:'Cormorant Garamond',serif; line-height:1.1; letter-spacing:-0.01em; margin:0;">
-                    Recently Completed<br>
-                    <span style="color:#71717a; font-style:italic; font-weight:400;">Projects</span>
+                <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">COMPLETE PORTFOLIO</span>
+                <h2 class="mt-2 font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
+                    All Delivered Projects
                 </h2>
             </div>
-            <!-- Filter pills -->
-            <div class="d-flex flex-wrap gap-2">
-                <button class="filter-btn active">All</button>
-                <button class="filter-btn">Web Dev</button>
-                <button class="filter-btn">Mobile</button>
-                <button class="filter-btn">Design</button>
-                <button class="filter-btn">Marketing</button>
+
+            <!-- Interactive Category Filter Tabs -->
+            <div class="flex flex-wrap gap-2" role="tablist" aria-label="Portfolio categories">
+                <button type="button"
+                        data-portfolio-filter="all"
+                        aria-selected="true"
+                        class="portfolio-filter-btn rounded-full border border-primary/45 bg-primary-tint px-4 py-2 font-label text-label-md text-on-primary-tint transition-colors">
+                    All ({{ $projects->count() }})
+                </button>
+                @foreach ($categories as $cat)
+                    <button type="button"
+                            data-portfolio-filter="{{ \Illuminate\Support\Str::slug($cat) }}"
+                            aria-selected="false"
+                            class="portfolio-filter-btn rounded-full border border-border-subtle bg-surface-card px-4 py-2 font-label text-label-md text-text-secondary hover:border-border-strong hover:text-on-surface transition-colors">
+                        {{ $cat }}
+                    </button>
+                @endforeach
             </div>
         </div>
 
-        <!-- Featured Row -->
-        <div class="row g-4 mb-4">
-            <div class="col-12 col-lg-7">
-                <div class="project-card project-card-featured h-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=900&q=80"
-                             alt="Web Design Project" class="project-card-img">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach ($projects as $proj)
+                @php
+                    $catName = $proj->service->service_name ?? 'Web Development';
+                    $catSlug = \Illuminate\Support\Str::slug($catName);
+                    $imgSrc = $proj->image
+                        ? (\Illuminate\Support\Str::startsWith($proj->image, ['http://', 'https://']) ? $proj->image : asset('storage/' . $proj->image))
+                        : asset('images/hero-workstation.jpg');
+                    $techs = is_array($proj->technologies) ? array_slice($proj->technologies, 0, 4) : [];
+                    $appCount = is_array($proj->apps_data) ? count($proj->apps_data) : 0;
+                @endphp
+                <article data-portfolio-category="{{ $catSlug }}"
+                         class="portfolio-card group overflow-hidden rounded-xl border border-border-subtle bg-surface-card hover:border-primary/45 transition-all flex flex-col">
+                    <div class="relative h-60 w-full overflow-hidden bg-[#030712] border-b border-border-subtle p-3 flex items-center justify-center">
+                        @if ($appCount > 1)
+                            <span class="absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-primary-action px-3 py-1 font-mono text-[11px] font-semibold text-white">
+                                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">apps</span>
+                                <span>{{ $appCount }} Apps</span>
+                            </span>
+                        @endif
+                        <img src="{{ $imgSrc }}"
+                             alt="{{ $proj->title }}"
+                             loading="lazy"
+                             class="max-h-full max-w-full w-auto h-auto rounded-lg object-contain group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">Web Development</span>
-                        <h3 class="project-title">Enterprise SaaS Dashboard Platform</h3>
-                        <p class="project-desc">A full-scale analytics dashboard for enterprise operations — built with React, Laravel, and real-time WebSocket data streams.</p>
-                        <a href="{{ route('projects.show', 1) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-lg-5 d-flex">
-                <div class="project-card project-card-fill w-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=700&q=80"
-                             alt="Mobile App" class="project-card-img">
-                    </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">Mobile App</span>
-                        <h3 class="project-title">FinTech Mobile Banking App</h3>
-                        <p class="project-desc">Cross-platform Flutter app with biometric auth, real-time transactions, and AI-driven spending insights.</p>
-                        <a href="{{ route('projects.show', 2) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        <!-- Standard 3-col Grid -->
-        <div class="row g-4">
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="project-card h-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?w=700&q=80"
-                             alt="Cybersecurity" class="project-card-img">
+                    <div class="p-6 flex flex-col flex-1 justify-between space-y-4">
+                        <div class="space-y-2.5">
+                            <span class="inline-block rounded bg-primary-tint px-2.5 py-1 font-mono text-mono-sm text-on-primary-tint">
+                                {{ $catName }}
+                            </span>
+                            <h3 class="font-title text-title-md text-on-surface group-hover:text-primary transition-colors">
+                                {{ $proj->title }}
+                            </h3>
+                            <p class="font-body text-body-sm text-text-secondary line-clamp-2">
+                                {{ $proj->short_description ?: \Illuminate\Support\Str::limit(strip_tags($proj->description), 120) }}
+                            </p>
+                        </div>
+
+                        <div class="space-y-4">
+                            @if (count($techs))
+                                <div class="flex flex-wrap gap-1.5">
+                                    @foreach ($techs as $t)
+                                        <span class="rounded border border-border-subtle bg-surface px-2.5 py-0.5 font-mono text-mono-sm text-text-secondary">{{ $t }}</span>
+                                    @endforeach
+                                </div>
+                            @endif
+
+                            <div class="pt-3 border-t border-border-subtle flex items-center justify-between">
+                                <a href="{{ route('projects.show', $proj->slug ?: $proj->id) }}"
+                                   class="inline-flex items-center gap-1.5 font-label text-label-md text-primary hover:text-on-surface transition-colors">
+                                    <span>View Details</span>
+                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                                </a>
+                                @if (!empty($proj->project_url))
+                                    <a href="{{ $proj->project_url }}" target="_blank" rel="noopener"
+                                       class="inline-flex items-center gap-1 font-mono text-mono-sm text-text-secondary hover:text-on-surface transition-colors">
+                                        <span>Live Link</span>
+                                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
                     </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">Cybersecurity</span>
-                        <h3 class="project-title">Zero-Trust Security Framework</h3>
-                        <p class="project-desc">End-to-end cybersecurity audit and implementation of zero-trust architecture for a fintech client.</p>
-                        <a href="{{ route('projects.show', 3) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="project-card h-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=700&q=80"
-                             alt="E-commerce" class="project-card-img">
-                    </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">E-commerce</span>
-                        <h3 class="project-title">Multi-Vendor Marketplace Platform</h3>
-                        <p class="project-desc">Scalable Laravel + Vue.js marketplace supporting 500+ vendors with real-time inventory and payment processing.</p>
-                        <a href="{{ route('projects.show', 4) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="project-card h-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=700&q=80"
-                             alt="Digital Marketing" class="project-card-img">
-                    </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">Digital Marketing</span>
-                        <h3 class="project-title">AI-Driven SEO & Analytics Suite</h3>
-                        <p class="project-desc">Custom marketing automation platform with AI content suggestions, keyword tracking, and real-time campaign analytics.</p>
-                        <a href="{{ route('projects.show', 5) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="project-card h-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&q=80"
-                             alt="UI Design" class="project-card-img">
-                    </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">UI/UX Design</span>
-                        <h3 class="project-title">Healthcare Portal Redesign</h3>
-                        <p class="project-desc">Complete redesign of a patient-doctor portal — improving task completion rates by 67% through research-led UX.</p>
-                        <a href="{{ route('projects.show', 6) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="project-card h-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=700&q=80"
-                             alt="Cloud" class="project-card-img">
-                    </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">Cloud & DevOps</span>
-                        <h3 class="project-title">AWS Microservices Migration</h3>
-                        <p class="project-desc">Migrated a monolithic legacy system to 22 containerised microservices on AWS ECS — reducing infra costs by 40%.</p>
-                        <a href="{{ route('projects.show', 7) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="project-card h-100">
-                    <div class="project-img-wrap">
-                        <img src="https://images.unsplash.com/photo-1559028012-481c04fa702d?w=700&q=80"
-                             alt="Keyword Research" class="project-card-img">
-                    </div>
-                    <div class="project-card-body">
-                        <span class="project-tag">SEO & Growth</span>
-                        <h3 class="project-title">Organic Growth Engine</h3>
-                        <p class="project-desc">Full-funnel SEO strategy with technical audits, content architecture, and link building — grew traffic 310% in 6 months.</p>
-                        <a href="{{ route('projects.show', 8) }}" class="project-link">View Project <i class="fas fa-arrow-right" style="font-size:8px;"></i></a>
-                    </div>
-                </div>
-            </div>
+                </article>
+            @endforeach
         </div>
     </div>
 </section>
 
-{{-- ═══════════════════════════════════════
-     CTA
-═══════════════════════════════════════ --}}
-<section style="padding:2rem 0 6rem; border-top:1px solid rgba(39,39,42,0.5);">
-    <div style="max-width:1200px; margin:0 auto; padding:0 1.5rem;">
-        <div style="background:rgba(9,9,11,0.5); border:1px solid rgba(39,39,42,0.7); border-radius:24px; padding:4rem 2rem; text-align:center;">
-            <span class="sec-label">Start Your Project</span>
-            <h2 style="font-size:clamp(1.8rem,3.5vw,2.8rem); font-weight:600; color:#fff; font-family:'Cormorant Garamond',serif; margin-bottom:1rem; line-height:1.1; letter-spacing:-0.01em;">
-                Have a Project in Mind?<br>
-                <span style="color:#71717a; font-style:italic; font-weight:400;">Let's Make It Real.</span>
-            </h2>
-            <p style="color:#52525b; font-size:0.88rem; max-width:420px; margin:0 auto 2rem; line-height:1.7;">
-                From idea to launch — we handle everything. Let's talk about what you're building.
-            </p>
-            <div class="d-flex flex-wrap justify-content-center gap-3">
-                <a href="{{ url('/contact') }}"
-                   style="display:inline-flex;align-items:center;gap:8px;padding:11px 26px;background:#fff;color:#000;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;border-radius:9999px;text-decoration:none;transition:background 0.2s;"
-                   onmouseover="this.style.background='#e4e4e7'"
-                   onmouseout="this.style.background='#fff'">
-                    Start a Project <i class="fas fa-arrow-right" style="font-size:9px;"></i>
-                </a>
-                <a href="{{ url('/services') }}"
-                   style="display:inline-flex;align-items:center;gap:8px;padding:11px 26px;background:transparent;color:#71717a;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;border-radius:9999px;text-decoration:none;border:1px solid rgba(63,63,70,0.7);transition:all 0.2s;"
-                   onmouseover="this.style.borderColor='rgba(161,161,170,0.4)';this.style.color='#fff'"
-                   onmouseout="this.style.borderColor='rgba(63,63,70,0.7)';this.style.color='#71717a'">
-                    Our Services
-                </a>
-            </div>
+<!-- 4. CTA Band -->
+<section class="bg-surface-secondary py-20">
+    <div class="mx-auto max-w-4xl px-6 lg:px-8 text-center space-y-6">
+        <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">START YOUR PROJECT</span>
+        <h2 class="font-headline text-headline-md-mobile md:text-headline-lg text-on-surface">
+            Want Your Product to Be Our Next Success Story?
+        </h2>
+        <p class="font-body text-body-lg text-text-secondary">
+            Share your requirements and our team will prepare a tailored roadmap and quote.
+        </p>
+        <div class="pt-2">
+            <a href="{{ url('/contact') }}"
+               class="inline-flex items-center gap-2 rounded-full bg-primary-action px-8 py-3.5 font-label text-label-md text-on-primary-action hover:bg-primary hover:text-on-primary transition-colors">
+                <span>Discuss Your Project</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
         </div>
     </div>
 </section>
-
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const btns = document.querySelectorAll('.portfolio-filter-btn');
+        const cards = document.querySelectorAll('.portfolio-card');
+        btns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const filter = btn.getAttribute('data-portfolio-filter');
+                btns.forEach((b) => {
+                    b.setAttribute('aria-selected', 'false');
+                    b.classList.remove('border-primary/45', 'bg-primary-tint', 'text-on-primary-tint');
+                    b.classList.add('border-border-subtle', 'bg-surface-card', 'text-text-secondary');
+                });
+                btn.setAttribute('aria-selected', 'true');
+                btn.classList.add('border-primary/45', 'bg-primary-tint', 'text-on-primary-tint');
+                btn.classList.remove('border-border-subtle', 'bg-surface-card', 'text-text-secondary');
+
+                cards.forEach((card) => {
+                    const cat = card.getAttribute('data-portfolio-category');
+                    card.classList.toggle('hidden', filter !== 'all' && cat !== filter);
+                });
+            });
+        });
+    })();
+</script>
+@endpush

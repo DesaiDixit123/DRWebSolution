@@ -1,318 +1,246 @@
 @extends('layouts.app')
 
-@section('title', 'Contact — DnrCodex')
+@section('title', 'Contact DnrCodex Ahmedabad | Start Your Software Project')
+@section('meta_description', 'Contact DnrCodex at Nikol Naroda Road, Ahmedabad (+91 97370 80195 / info@dnrcodex.in) for a free website, mobile app, custom software, or SEO consultation.')
+@section('meta_keywords', 'Contact DnrCodex, IT company Nikol Naroda Ahmedabad, hire Flutter developer Ahmedabad, website quote Gujarat, SEO consultation Ahmedabad')
 
 @section('content')
-
-<style>
-    /* ── Hero ── */
-    .contact-hero {
-        position: relative;
-        padding: 4rem 1.5rem 4rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        background: transparent;
-        text-align: center;
-    }
-    .contact-hero-glow-r {
-        position: absolute; top: -80px; right: -15%; width: 500px; height: 500px;
-        background: radial-gradient(ellipse, rgba(39,39,42,0.3) 0%, transparent 70%);
-        pointer-events: none;
-    }
-    .contact-hero-glow-l {
-        position: absolute; bottom: -80px; left: -10%; width: 400px; height: 400px;
-        background: radial-gradient(ellipse, rgba(24,24,27,0.5) 0%, transparent 70%);
-        pointer-events: none;
-    }
-
-    /* ── Stats Grid ── */
-    .stat-box {
-        text-align: center;
-        padding: 1.5rem;
-    }
-    .stat-num {
-        font-size: clamp(2rem, 4vw, 3rem);
-        font-weight: 600;
-        color: #fff;
-        font-family: 'Cormorant Garamond', serif;
-        line-height: 1;
-        margin-bottom: 0.5rem;
-    }
-    .stat-label {
-        font-size: 10px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-        color: #52525b;
-    }
-
-    /* ── Contact Info Cards ── */
-    .info-card {
-        background: rgba(9,9,11,0.7);
-        border: 1px solid rgba(39,39,42,0.8);
-        border-radius: 20px;
-        padding: 2rem;
-        transition: transform 0.35s cubic-bezier(.22,.68,0,1.2), border-color 0.3s, box-shadow 0.3s;
-        display: flex;
-        align-items: center;
-        gap: 1.5rem;
-        height: 100%;
-        text-decoration: none;
-    }
-    .info-card:hover {
-        transform: translateY(-6px);
-        border-color: rgba(63,63,70,0.9);
-        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-        text-decoration: none;
-    }
-    .info-icon-wrap {
-        width: 48px; height: 48px; border-radius: 50%;
-        background: rgba(39,39,42,0.5); border: 1px solid rgba(63,63,70,0.4);
-        display: flex; align-items: center; justify-content: center;
-        color: #fff; font-size: 1.15rem; flex-shrink: 0;
-    }
-    .info-title {
-        font-size: 10px; font-weight: 700; text-transform: uppercase;
-        letter-spacing: 0.15em; color: #52525b; margin-bottom: 2px;
-    }
-    .info-value {
-        font-size: 1.1rem; font-weight: 700; color: #fff;
-        font-family: 'Cormorant Garamond', serif; margin: 0;
-    }
-
-    /* ── Form Card ── */
-    .form-container {
-        background: rgba(9,9,11,0.7);
-        border: 1px solid rgba(39,39,42,0.8);
-        border-radius: 24px;
-        padding: 3rem 2.5rem;
-        height: 100%;
-    }
-    .input-label {
-        font-size: 9px; font-weight: 700; text-transform: uppercase;
-        letter-spacing: 0.15em; color: #52525b; display: block; margin-bottom: 0.5rem;
-    }
-    .form-input {
-        width: 100%;
-        background: rgba(9,9,11,0.8) !important;
-        background-repeat: no-repeat !important;
-        background-position: right 12px center !important;
-        border: 1px solid rgba(39,39,42,0.7) !important;
-        border-radius: 10px !important;
-        padding: 10px 14px !important;
-        font-size: 0.85rem !important;
-        color: #fff !important;
-        transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .form-input:focus {
-        border-color: rgba(161,161,170,0.4) !important;
-        box-shadow: none !important;
-        outline: none !important;
-    }
-
-    /* ── Map Container ── */
-    .map-container {
-        border: 1px solid rgba(39, 39, 42, 0.8);
-        border-radius: 24px;
-        overflow: hidden;
-        height: 100%;
-        min-height: 400px;
-    }
-    .dark-map {
-        filter: grayscale(1) invert(0.92) contrast(1.2);
-        opacity: 0.75;
-        width: 100%;
-        height: 100%;
-        border: 0;
-    }
-
-    /* ── Misc ── */
-    .sec-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2em; color: #52525b; display: block; margin-bottom: 0.85rem; }
-    .hero-bc a { color: #52525b; text-decoration: none; font-weight: 600; }
-    .hero-bc a:hover { color: #a1a1aa; }
-    .hero-bc span { color: #3f3f46; margin: 0 10px; }
-</style>
-
-{{-- ═══════════════════════════════════════
-     HERO
-═══════════════════════════════════════ --}}
-<section class="contact-hero">
-    <div class="contact-hero-glow-r"></div>
-    <div class="contact-hero-glow-l"></div>
-    <div style="position:relative; z-index:10; max-width:640px;">
-        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-4"
-             style="border:1px solid rgba(63,63,70,0.6); border-radius:9999px; background:rgba(9,9,11,0.4); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.2em; color:#71717a;">
-            <span style="width:6px;height:6px;border-radius:50%;background:#52525b;display:inline-block;"></span>
-            Get In Touch
-        </div>
-        <h1 style="font-size:clamp(2.8rem,6vw,4.8rem); font-weight:600; color:#fff; line-height:1.05; font-family:'Cormorant Garamond',serif; margin-bottom:1.2rem; letter-spacing:-0.01em;">
-            Contact Our <span style="color:#71717a; font-style:italic; font-weight:400;">Studio</span>
+<!-- 1. Hero Section -->
+<section class="border-b border-border-subtle bg-surface py-16 lg:py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8 space-y-5">
+        <nav class="flex items-center gap-2 font-mono text-mono-sm text-text-secondary" aria-label="Breadcrumb">
+            <a href="{{ url('/') }}" class="hover:text-on-surface transition-colors">Home</a>
+            <span>/</span>
+            <span class="text-primary">Contact Us</span>
+        </nav>
+        <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block border-l-2 border-primary pl-3">
+            GET IN TOUCH
+        </span>
+        <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface max-w-3xl">
+            Let&#39;s Discuss Your Next Digital Project.
         </h1>
-        <p style="font-size:1rem; color:#52525b; max-width:500px; margin:0 auto 2.5rem; line-height:1.7;">
-            Have a project in mind or looking to collaborate? Reach out to our design and development team.
+        <p class="font-body text-body-lg text-text-secondary max-w-2xl">
+            Whether you need a high-performance website, Flutter mobile app, custom business software, or SEO growth campaign, our Ahmedabad team is ready to help.
         </p>
-        <div class="hero-bc" style="font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase;">
-            <a href="{{ url('/') }}">Home</a><span>/</span><span style="color:#71717a;">Contact</span>
-        </div>
     </div>
 </section>
 
-{{-- ═══════════════════════════════════════
-     FACTS / STATS STRIP
-═══════════════════════════════════════ --}}
-<section style="padding: 2.5rem 0; border-top: 1px solid rgba(39,39,42,0.5); border-bottom: 1px solid rgba(39,39,42,0.5); background: rgba(9,9,11,0.2);">
-    <div style="max-width: 1200px; margin: 0 auto; padding: 0 1.5rem;">
-        <div class="row g-4">
-            <div class="col-6 col-md-3">
-                <div class="stat-box">
-                    <div class="stat-num">99%</div>
-                    <div class="stat-label">Happy Clients</div>
+<!-- 2. Main Contact Grid (5:7 Split) -->
+<section class="border-b border-border-subtle bg-surface-secondary py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <!-- Left: 6 Real Contact Information Cards -->
+        <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+            <a href="mailto:info@dnrcodex.in" class="rounded-xl border border-border-subtle bg-surface-card p-5 flex items-start gap-4 hover:border-primary/45 transition-colors">
+                <div class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-tint text-primary border border-primary/20">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mail</span>
+                </div>
+                <div>
+                    <p class="font-mono text-mono-sm text-text-secondary">EMAIL US</p>
+                    <p class="font-title text-title-sm text-on-surface mt-0.5">info@dnrcodex.in</p>
+                </div>
+            </a>
+
+            <a href="tel:+919737080195" class="rounded-xl border border-border-subtle bg-surface-card p-5 flex items-start gap-4 hover:border-primary/45 transition-colors">
+                <div class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-tint text-primary border border-primary/20">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">call</span>
+                </div>
+                <div>
+                    <p class="font-mono text-mono-sm text-text-secondary">CALL US</p>
+                    <p class="font-title text-title-sm text-on-surface mt-0.5">+91 97370 80195</p>
+                </div>
+            </a>
+
+            <a href="https://wa.me/919737080195" target="_blank" rel="noopener" class="rounded-xl border border-border-subtle bg-surface-card p-5 flex items-start gap-4 hover:border-primary/45 transition-colors">
+                <div class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-tint text-primary border border-primary/20">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
+                </div>
+                <div>
+                    <p class="font-mono text-mono-sm text-text-secondary">WHATSAPP</p>
+                    <p class="font-title text-title-sm text-on-surface mt-0.5">+91 97370 80195 (Fast Reply)</p>
+                </div>
+            </a>
+
+            <div class="rounded-xl border border-border-subtle bg-surface-card p-5 flex items-start gap-4">
+                <div class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-tint text-primary border border-primary/20">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">location_on</span>
+                </div>
+                <div>
+                    <p class="font-mono text-mono-sm text-text-secondary">OFFICE LOCATION</p>
+                    <p class="font-title text-title-sm text-on-surface mt-0.5">Nikol Naroda Road, Ahmedabad, Gujarat, India</p>
                 </div>
             </div>
-            <div class="col-6 col-md-3">
-                <div class="stat-box">
-                    <div class="stat-num">120+</div>
-                    <div class="stat-label">Projects Shipped</div>
+
+            <div class="rounded-xl border border-border-subtle bg-surface-card p-5 flex items-start gap-4">
+                <div class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-tint text-primary border border-primary/20">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
                 </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="stat-box">
-                    <div class="stat-num">5 ★</div>
-                    <div class="stat-label">Average Review</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="stat-box">
-                    <div class="stat-num">25+</div>
-                    <div class="stat-label">Expert Engineers</div>
+                <div>
+                    <p class="font-mono text-mono-sm text-text-secondary">BUSINESS HOURS</p>
+                    <p class="font-title text-title-sm text-on-surface mt-0.5">Mon – Sat: 9:30 AM – 7:00 PM IST</p>
                 </div>
             </div>
         </div>
-    </div>
-</section>
 
-{{-- ═══════════════════════════════════════
-     CONTACT INFO STRIP
-═══════════════════════════════════════ --}}
-<section style="padding: 5rem 0 3rem;">
-    <div style="max-width: 1200px; margin: 0 auto; padding: 0 1.5rem;">
-        <div class="row g-4">
-            {{-- Address --}}
-            <div class="col-12 col-md-4">
-                <a href="https://goo.gl/maps/Zd4BCynmTb98ivUJ6" target="_blank" class="info-card">
-                    <div class="info-icon-wrap">
-                        <i class="fas fa-map-marker-alt"></i>
-                    </div>
-                    <div>
-                        <span class="info-title">Studio Address</span>
-                        <h4 class="info-value">23 Rank Str, NY</h4>
-                    </div>
-                </a>
+        <!-- Right: Working Project Inquiry Form -->
+        <div class="lg:col-span-7 rounded-2xl border border-border-subtle bg-surface-card p-8">
+            <div class="mb-6 space-y-1.5">
+                <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">PROJECT INQUIRY FORM</span>
+                <h2 class="font-headline text-headline-sm text-on-surface">Tell Us About Your Project</h2>
+                <p class="font-body text-body-sm text-text-secondary">We reply to every inquiry within 24 business hours.</p>
             </div>
 
-            {{-- Call --}}
-            <div class="col-12 col-md-4">
-                <a href="tel:+0123456789" class="info-card">
-                    <div class="info-icon-wrap">
-                        <i class="fa fa-phone"></i>
-                    </div>
-                    <div>
-                        <span class="info-title">Call Us</span>
-                        <h4 class="info-value">+012 3456 7890</h4>
-                    </div>
-                </a>
-            </div>
-
-            {{-- Email --}}
-            <div class="col-12 col-md-4">
-                <a href="mailto:info@example.com" class="info-card">
-                    <div class="info-icon-wrap">
-                        <i class="fa fa-envelope"></i>
-                    </div>
-                    <div>
-                        <span class="info-title">Email Us</span>
-                        <h4 class="info-value">info@example.com</h4>
-                    </div>
-                </a>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- ═══════════════════════════════════════
-     MAP & FORM SECTION
-═══════════════════════════════════════ --}}
-<section style="padding: 2rem 0 6rem;">
-    <div style="max-width: 1200px; margin: 0 auto; padding: 0 1.5rem;">
-        <div class="row g-5">
-            {{-- Map --}}
-            <div class="col-12 col-lg-6">
-                <div class="map-container">
-                    <iframe class="dark-map" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3025.4710403339755!2d-73.82241512404069!3d40.685622471397615!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c26749046ee14f%3A0xea672968476d962c!2s123rd%20St%2C%20Queens%2C%20NY%2C%20USA!5e0!3m2!1sen!2sbd!4v1686493221834!5m2!1sen!2sbd" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                </div>
-            </div>
-
-            {{-- Form --}}
-            <div class="col-12 col-lg-6">
-                <div class="form-container">
-                    <div class="text-center mb-5">
-                        <span class="sec-label">Online Enquiry</span>
-                        <h3 style="font-size:1.6rem; font-weight:600; color:#fff; font-family:'Cormorant Garamond',serif; margin-bottom:0.75rem; letter-spacing:-0.01em;">
-                            Contact for any <span style="color:#71717a; font-style:italic; font-weight:400;">query</span>
-                        </h3>
-                        <p style="color:#52525b; font-size:0.82rem; max-width:380px; margin:0 auto; line-height:1.65;">
-                            Fill out the form below and our team will get back to you within 24 hours.
-                        </p>
-                    </div>
-
-                    @if(session('success'))
-                    <div style="background: rgba(163,230,53,0.1); border: 1px solid rgba(163,230,53,0.4); border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem; text-align: center; color: #a3e635; font-size: 0.85rem; font-weight: 600;">
-                        <i class="fas fa-check-circle" style="margin-right: 6px;"></i> {{ session('success') }}
-                    </div>
+            @if (session('success'))
+                <div class="mb-6 rounded-xl border border-primary/45 bg-primary-tint p-4 space-y-3">
+                    <p class="font-body text-body-sm text-on-primary-tint m-0">{{ session('success') }}</p>
+                    @if (session('whatsapp_url'))
+                        <a href="{{ session('whatsapp_url') }}" target="_blank" rel="noopener"
+                           class="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-2 font-label text-sm font-semibold text-[#04130A] hover:brightness-110 transition">
+                            <i class="fab fa-whatsapp text-base"></i>
+                            <span>Send Instant Copy on WhatsApp</span>
+                        </a>
                     @endif
-
-                    <form action="{{ route('frontend.enquiries.store') }}" method="POST" class="row g-4">
-                        @csrf
-                        <div class="col-12 col-sm-6">
-                            <label class="input-label">Your Name</label>
-                            <div style="position: relative;">
-                                <input type="text" name="name" required class="form-input" placeholder="e.g. John Doe" style="padding-right: 38px !important;">
-                                <i class="far fa-user" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #52525b; font-size: 0.85rem; pointer-events: none;"></i>
-                            </div>
-                        </div>
-                        <div class="col-12 col-sm-6">
-                            <label class="input-label">Email Address</label>
-                            <div style="position: relative;">
-                                <input type="text" name="contact_mail" required class="form-input" placeholder="e.g. name.lastname@domain.com" style="padding-right: 38px !important;" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$" title="Please enter a valid email address.">
-                                <i class="far fa-envelope" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #52525b; font-size: 0.85rem; pointer-events: none;"></i>
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <label class="input-label">Subject</label>
-                            <div style="position: relative;">
-                                <input type="text" name="phone" placeholder="e.g. Project Inquiry" class="form-input" style="padding-right: 38px !important;">
-                                <i class="fas fa-info-circle" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #52525b; font-size: 0.85rem; pointer-events: none;"></i>
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <label class="input-label">Your Message</label>
-                            <textarea name="message" rows="4" required class="form-input" placeholder="How can we help you? Describe your project requirements..."></textarea>
-                        </div>
-                        <div class="col-12 mt-4">
-                            <button type="submit"
-                                    style="display:inline-flex;align-items:center;gap:8px;padding:12px 26px;background:#fff;color:#000;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;border-radius:9999px;border:none;transition:background 0.2s;width:100%;justify-content:center;"
-                                    onmouseover="this.style.background='#e4e4e7'"
-                                    onmouseout="this.style.background='#fff'">
-                                Send Message <i class="fas fa-arrow-right" style="font-size:9px;"></i>
-                            </button>
-                        </div>
-                    </form>
                 </div>
-            </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="mb-6 rounded-lg border border-red-500/40 bg-red-950/40 px-4 py-3 font-body text-body-sm text-red-200">
+                    <ul class="list-disc pl-5 space-y-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form action="{{ route('frontend.enquiries.store') }}" method="POST" class="space-y-5">
+                @csrf
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="contact-name" class="studio-label">Full Name *</label>
+                        <input id="contact-name" type="text" name="name" value="{{ old('name') }}" required placeholder="Your full name" class="studio-input">
+                    </div>
+                    <div>
+                        <label for="contact-email" class="studio-label">Email Address *</label>
+                        <input id="contact-email" type="email" name="contact_mail" value="{{ old('contact_mail') }}" required placeholder="you@company.com" class="studio-input">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="contact-phone" class="studio-label">Phone / WhatsApp</label>
+                        <input id="contact-phone" type="tel" name="phone" value="{{ old('phone') }}" placeholder="+91 98XXX XXXXX" class="studio-input">
+                    </div>
+                    <div>
+                        <label for="contact-company" class="studio-label">Company / Brand Name</label>
+                        <input id="contact-company" type="text" name="company" value="{{ old('company') }}" placeholder="Optional" class="studio-input">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="contact-service" class="studio-label">Service Needed</label>
+                    <select id="contact-service" name="service_needed" class="studio-input">
+                        <option value="Web Development">Web Development</option>
+                        <option value="Mobile App Development">Mobile App Development</option>
+                        <option value="Digital Marketing & SEO">Digital Marketing &amp; SEO</option>
+                        <option value="UI/UX & Product Design">UI/UX &amp; Product Design</option>
+                        <option value="Custom Software, CRM & ERP">Custom Software, CRM &amp; ERP</option>
+                        <option value="E-Commerce & Marketplaces">E-Commerce &amp; Marketplaces</option>
+                        <option value="Cloud & DevOps Engineering">Cloud &amp; DevOps Engineering</option>
+                        <option value="AI & Automation Solutions">AI &amp; Automation Solutions</option>
+                        <option value="IT Consulting & Maintenance">IT Consulting &amp; Maintenance</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="contact-message" class="studio-label">Project Details *</label>
+                    <textarea id="contact-message" name="message" rows="5" required placeholder="Share your goals, key features, or target launch date..." class="studio-input">{{ old('message') }}</textarea>
+                </div>
+
+                <button type="submit"
+                        class="inline-flex items-center gap-2 rounded-full bg-primary-action px-8 py-3.5 font-label text-label-md text-on-primary-action hover:bg-primary hover:text-on-primary transition-colors">
+                    <span>Send Message</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+                </button>
+            </form>
         </div>
     </div>
 </section>
 
+<!-- 3. What Happens Next (3-Step Strip) -->
+<section class="border-b border-border-subtle bg-surface py-16">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="mb-10 max-w-2xl">
+            <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">WHAT HAPPENS NEXT</span>
+            <h2 class="mt-2 font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
+                From First Message to Project Kickoff
+            </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            @foreach ([
+                ['01', 'Discovery Reply', 'We review your inquiry and reach out within 24 hours to schedule a quick 15–20 minute call.'],
+                ['02', 'Scope & Proposal', 'You receive a clear breakdown of features, tech stack, milestones, and transparent pricing.'],
+                ['03', 'Kickoff & Build', 'Once approved, our engineers begin sprint 1 with weekly staging previews and direct updates.'],
+            ] as $step)
+                <div class="rounded-xl border border-border-subtle bg-surface-card p-6 space-y-2">
+                    <span class="font-mono text-mono-sm text-primary">STEP {{ $step[0] }}</span>
+                    <h3 class="font-title text-title-md text-on-surface">{{ $step[1] }}</h3>
+                    <p class="font-body text-body-sm text-text-secondary">{{ $step[2] }}</p>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+<!-- 4. Real Ahmedabad Location Map -->
+<section class="border-b border-border-subtle bg-surface-secondary py-16">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8 space-y-6">
+        <div>
+            <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">OUR STUDIO</span>
+            <h2 class="mt-2 font-headline text-headline-sm text-on-surface">Nikol Naroda Road, Ahmedabad, Gujarat</h2>
+        </div>
+        <div class="overflow-hidden rounded-2xl border border-border-subtle bg-surface-card p-2">
+            <iframe
+                title="DnrCodex Office — Nikol Naroda Road, Ahmedabad"
+                src="https://www.google.com/maps?q=Nikol%20Naroda%20Road%2C%20Ahmedabad%2C%20Gujarat&output=embed"
+                class="h-[340px] w-full rounded-xl border-0"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+        </div>
+    </div>
+</section>
+
+<!-- 5. Contact FAQs Accordion -->
+<section class="bg-surface py-16">
+    <div class="mx-auto max-w-4xl px-6 lg:px-8">
+        <div class="mb-8 text-center">
+            <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">COMMON QUESTIONS</span>
+            <h2 class="mt-2 font-headline text-headline-md-mobile md:text-headline-md text-on-surface">Quick Answers Before You Reach Out</h2>
+        </div>
+        <div class="rounded-xl border border-border-subtle bg-surface-card px-6 py-2 divide-y divide-border-subtle">
+            <details name="contact-faq" open class="group py-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between font-title text-title-sm text-on-surface">
+                    <span>Do you work with clients outside Ahmedabad or internationally?</span>
+                    <span class="material-symbols-outlined text-text-secondary group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+                </summary>
+                <p class="pt-2.5 font-body text-body-sm text-text-secondary">Yes. While our engineering studio is based in Ahmedabad, we collaborate seamlessly with clients across India and worldwide via Google Meet, Zoom, Slack, and WhatsApp.</p>
+            </details>
+            <details name="contact-faq" class="group py-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between font-title text-title-sm text-on-surface">
+                    <span>Is the initial consultation and estimate free?</span>
+                    <span class="material-symbols-outlined text-text-secondary group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+                </summary>
+                <p class="pt-2.5 font-body text-body-sm text-text-secondary">Yes — discovery calls, architecture suggestions, and ballpark estimates are completely free with no obligation.</p>
+            </details>
+            <details name="contact-faq" class="group py-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between font-title text-title-sm text-on-surface">
+                    <span>Can you sign an NDA before discussing our idea?</span>
+                    <span class="material-symbols-outlined text-text-secondary group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+                </summary>
+                <p class="pt-2.5 font-body text-body-sm text-text-secondary">Absolutely. We are happy to sign a standard mutual NDA before reviewing confidential business requirements or source code.</p>
+            </details>
+        </div>
+    </div>
+</section>
 @endsection

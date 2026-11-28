@@ -16,27 +16,29 @@ class ServiceController extends Controller
     {
         $services = Services::where('status', '1')->orderBy('order_index', 'asc')->get();
         
-        // Fetch dynamic data for other sections
-        $projects = \App\Models\Project::with(['client', 'service'])
-            ->where('status', 'Completed')
-            ->orderBy('created_at', 'desc')
-            ->limit(6)
+        // Fetch all real completed projects for home auto-slider & category filters
+        $projects = \App\Models\CompletedProject::with('service')
+            ->orderBy('id', 'asc')
             ->get();
-            
+
         $testimonials = \App\Models\Testimonial::where('status', '1')
             ->orderBy('order_index', 'asc')
             ->get();
-            
+
         $clients = \App\Models\Client::where('status', '1')
             ->whereNotNull('client_photo')
             ->limit(10)
             ->get();
-            
-        // Stats
+
+        // Live CMS Stats (exact completed projects count + CMS years_experience)
+        $cmsSettings = \App\Models\Setting::pluck('value', 'key')->toArray();
+        $liveProjectCount = \App\Models\CompletedProject::count();
+        $overrideProjects = trim((string) ($cmsSettings['projects_completed_override'] ?? ''));
+
         $stats = [
-            'projects_done' => \App\Models\Project::where('status', 'Completed')->count(),
+            'projects_done' => $overrideProjects !== '' ? $overrideProjects : $liveProjectCount,
             'happy_clients' => \App\Models\Client::count(),
-            'experience' => 10, // Static for now or can be calculated
+            'experience' => trim((string) ($cmsSettings['years_experience'] ?? '')) ?: '2.5+',
             'team_members' => \App\Models\Team::count(),
         ];
 
@@ -210,10 +212,65 @@ class ServiceController extends Controller
         return view('services', compact('services'));
     }
 
-    public function frontendShow($id)
+    public function frontendShow($slug)
     {
-        $service = Services::where('status', '1')->findOrFail($id);
-        $relatedServices = Services::where('status', '1')->where('id', '!=', $id)->limit(5)->get();
-        return view('service-details', compact('service', 'relatedServices'));
+        if (ctype_digit((string) $slug)) {
+            $byId = Services::where('status', '1')->findOrFail($slug);
+            if (!empty($byId->slug)) {
+                return redirect()->route('servicesFront.show', $byId->slug, 301);
+            }
+            $service = $byId;
+        } else {
+            $service = Services::where('status', '1')->where('slug', $slug)->firstOrFail();
+        }
+        $relatedServices = Services::where('status', '1')->where('id', '!=', $service->id)->limit(5)->get();
+
+        // 1. Direct projects linked to this service
+        $projects = \App\Models\CompletedProject::with('service')
+            ->where('service_id', $service->id)
+            ->orderBy('id', 'asc')
+            ->get();
+
+        // 2. Smart keyword match if no direct service_id projects exist yet (e.g. E-Commerce, CRM, UI/UX, Cloud, SEO)
+        if ($projects->isEmpty()) {
+            $name = strtolower($service->service_name ?? '');
+            $keywords = [];
+            if (str_contains($name, 'e-commerce') || str_contains($name, 'ecommerce') || str_contains($name, 'marketplace')) {
+                $keywords = ['ecommerce', 'commerce', 'shop', 'store', 'book', 'kratos', 'yokredd'];
+            } elseif (str_contains($name, 'crm') || str_contains($name, 'erp') || str_contains($name, 'custom software')) {
+                $keywords = ['hrms', 'worknest', 'policy', 'bambam', 'fixify', 'sree'];
+            } elseif (str_contains($name, 'ui/ux') || str_contains($name, 'design')) {
+                $keywords = ['sky gazers', 'khushi', 'vedikvani', 'kratos', 'chatnest', 'bambam'];
+            } elseif (str_contains($name, 'marketing') || str_contains($name, 'seo')) {
+                $keywords = ['khushi times', 'sree chemical', 'sky gazers', 'kratos', 'yokredd', 'fixify'];
+            } elseif (str_contains($name, 'cloud') || str_contains($name, 'devops')) {
+                $keywords = ['chatnest', 'bambam', 'vedikvani', 'worknest', 'policy'];
+            } elseif (str_contains($name, 'ai') || str_contains($name, 'automation')) {
+                $keywords = ['chatnest', 'vedikvani', 'policy', 'worknest', 'bambam'];
+            }
+
+            if (!empty($keywords)) {
+                $projects = \App\Models\CompletedProject::with('service')
+                    ->where(function ($q) use ($keywords) {
+                        foreach ($keywords as $kw) {
+                            $q->orWhere('title', 'like', "%{$kw}%")
+                              ->orWhere('short_description', 'like', "%{$kw}%")
+                              ->orWhere('description', 'like', "%{$kw}%");
+                        }
+                    })
+                    ->orderBy('id', 'asc')
+                    ->limit(6)
+                    ->get();
+            }
+
+            if ($projects->isEmpty()) {
+                $projects = \App\Models\CompletedProject::with('service')
+                    ->orderBy('id', 'asc')
+                    ->limit(6)
+                    ->get();
+            }
+        }
+
+        return view('service-details', compact('service', 'relatedServices', 'projects'));
     }
 }

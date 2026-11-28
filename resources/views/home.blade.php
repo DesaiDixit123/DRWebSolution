@@ -1,787 +1,805 @@
 @extends('layouts.landing')
 
-@section('title', 'DnrCodex | Premium Digital Solutions & IT Services')
+@section('title', 'DnrCodex | Software, Mobile App & Web Development Ahmedabad')
+@section('meta_description', 'DnrCodex is an Ahmedabad-based software engineering & digital agency building scalable websites, Flutter mobile apps, custom CRM/ERP software, and SEO growth systems.')
+@section('meta_keywords', 'DnrCodex, IT company in Ahmedabad, software development company Ahmedabad, website development Ahmedabad, Flutter mobile app developer India, Laravel web development, digital marketing SEO agency Ahmedabad')
+
+@push('schema')
+@php
+    $faqSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => [
+            [
+                '@type' => 'Question',
+                'name' => 'What types of projects does DnrCodex build?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'We build responsive business websites, Laravel and React web applications, Flutter mobile apps (Android and iOS), custom CRM/ERP software, e-commerce platforms, and full digital marketing and SEO campaigns.',
+                ],
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'How long does a typical website or app take?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Business websites typically launch in 2 to 4 weeks. Custom web applications, e-commerce stores, and mobile apps take 4 to 10 weeks depending on scope and integrations.',
+                ],
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'Do you offer ongoing maintenance and post-launch support?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Yes. We provide ongoing maintenance, security updates, cloud hosting management, performance monitoring, and feature enhancements after launch.',
+                ],
+            ],
+        ],
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
+@php
+    $serviceIcons = [
+        'language',
+        'smartphone',
+        'campaign',
+        'palette',
+        'settings_applications',
+        'shopping_cart',
+        'cloud_done',
+        'auto_awesome',
+        'support_agent',
+    ];
 
-<style>
-    /* Custom Animations */
-    @keyframes float {
-        0%, 100% { transform: translateY(0) rotate(0deg); }
-        50% { transform: translateY(-10px) rotate(1deg); }
-    }
-    .animate-float {
-        animation: float 6s ease-in-out infinite;
-    }
-    
-    /* Code editor highlights */
-    .highlight-line {
-        background: rgba(99, 102, 241, 0.08);
-        border-left: 2px solid rgb(99, 102, 241);
-    }
-    
-    /* Swiper custom bullet pagination for dark mode */
-    .swiper-pagination-bullet {
-        background: #3f3f46 !important;
-        opacity: 1 !important;
-    }
-    .swiper-pagination-bullet-active {
-        background: #f4f4f5 !important;
-        width: 20px !important;
-        border-radius: 4px !important;
-    }
-    
-    /* Services scroll-snapping custom scrollbar */
-    #services-scroll-container::-webkit-scrollbar {
-        width: 5px;
-    }
-    #services-scroll-container::-webkit-scrollbar-track {
-        background: transparent;
-    }
-    #services-scroll-container::-webkit-scrollbar-thumb {
-        background: #27272a;
-        border-radius: 9999px;
-    }
-    #services-scroll-container::-webkit-scrollbar-thumb:hover {
-        background: #3f3f46;
-    }
+    $projectFilterCategories = collect($projects ?? [])
+        ->map(fn ($p) => $p->service->service_name ?? 'Web Development')
+        ->unique()
+        ->take(5)
+        ->values();
+@endphp
 
-    /* Portfolio Swiper Card styling */
-    .portfolioSwiper .swiper-slide {
-        height: 390px !important;
-        display: flex;
-        align-items: stretch;
-    }
-    .portfolio-card-item {
-        width: 100%;
-        height: 100%;
-        min-height: 390px;
-        position: relative;
-        background: #09090b;
-        border: 1px solid rgba(39,39,42,0.8);
-        border-radius: 10px;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    }
-    .portfolio-card-item:hover {
-        border-color: rgba(113,113,122,0.8);
-        box-shadow: 0 20px 40px rgba(0,0,0,0.7);
-    }
-
-    /* Clean layout for portfolio pagination dots & arrows (No Overlap) */
-    .portfolio-pagination-container {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 16px;
-        margin-top: 2.5rem;
-    }
-    .portfolio-pagination.swiper-pagination-bullets {
-        position: static !important;
-        width: auto !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 6px !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        transform: none !important;
-    }
-    .portfolio-pagination .swiper-pagination-bullet {
-        margin: 0 !important;
-        position: static !important;
-        transform: none !important;
-    }
-</style>
-
-<!-- 1. HERO SECTION -->
-<section class="relative min-h-[95vh] flex items-center pt-36 pb-24 overflow-hidden bg-transparent selection:bg-zinc-800">
-    <!-- Video & Glow Background -->
-    <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-        <!-- Background Video -->
-        <video autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover opacity-25">
-            <source src="{{ asset('dnr_bg.mp4') }}?v=3" type="video/mp4">
-        </video>
-        <!-- Overlay gradient to fade the video into the charcoal background -->
-        <div class="absolute inset-0 bg-gradient-to-t from-[#121214] via-transparent to-[#121214]/80"></div>
-        
-        <!-- Center/Right soft glow -->
-        <div class="hidden sm:block absolute top-[20%] right-0 w-[300px] sm:w-[550px] h-[300px] sm:h-[550px] bg-zinc-800/10 rounded-full blur-[140px] pointer-events-none"></div>
-        <div class="hidden sm:block absolute bottom-[-10%] left-0 w-[300px] sm:w-[450px] h-[300px] sm:h-[450px] bg-zinc-900/10 rounded-full blur-[120px] pointer-events-none"></div>
-    </div>
-
-    <div class="container mx-auto px-4 z-10 relative">
-        <div class="grid lg:grid-cols-12 gap-16 lg:gap-8 items-center">
-            <!-- Left Side: Content -->
-            <div class="lg:col-span-7 text-left" data-aos="fade-right" data-aos-duration="1200">
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-950/40 backdrop-blur-sm mb-8">
-                    <span class="relative flex h-2 w-2">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-zinc-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-zinc-400"></span>
-                    </span>
-                    <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-[0.25em] font-heading">Digital Excellence Redefined</span>
-                </div>
-                
-                <h1 class="text-5xl md:text-7xl lg:text-8xl font-medium text-white mb-6 leading-[1.05] tracking-tight font-serif-display">
-                    Build your <br><span class="text-zinc-400 font-light italic text-shimmer">digital legacy</span> with us.
-                </h1>
-                
-                <p class="text-base md:text-lg text-zinc-400 mb-10 max-w-xl leading-relaxed font-body">
-                    We deliver high-end software engineering, minimalist UI/UX design, and cloud solutions built to scale with your ambition.
-                </p>
-                
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-16">
-                    <a href="{{ url('/contact') }}" id="hero-cta-consultation" class="px-6 py-3 rounded-lg bg-white text-black font-semibold text-sm text-center hover:bg-zinc-200 transition-all">
-                        Get Free Consultation <i class="fas fa-arrow-right ml-2 text-xs"></i>
-                    </a>
-                    <a href="{{ url('/projects') }}" id="hero-cta-work" class="px-6 py-3 rounded-lg border border-zinc-500 text-zinc-200 font-semibold text-sm text-center hover:bg-zinc-900 hover:border-zinc-300 hover:text-white transition-all">
-                        View Our Work
-                    </a>
-                </div>
-
-                <!-- Social Proof Row -->
-                <div class="pt-8 border-t border-zinc-900 flex flex-wrap items-center gap-10">
-                    <div class="flex items-center gap-4">
-                        <div class="flex -space-x-3">
-                            <img src="https://i.pravatar.cc/100?u=10" class="w-10 h-10 rounded-full border-2 border-black object-cover" alt="Client">
-                            <img src="https://i.pravatar.cc/100?u=11" class="w-10 h-10 rounded-full border-2 border-black object-cover" alt="Client">
-                            <img src="https://i.pravatar.cc/100?u=12" class="w-10 h-10 rounded-full border-2 border-black object-cover" alt="Client">
-                        </div>
-                        <div>
-                            <p class="text-white font-bold text-lg leading-none mb-1">500+</p>
-                            <p class="text-zinc-500 text-[10px] font-bold uppercase tracking-wider">Happy Clients</p>
-                        </div>
-                    </div>
-                    
-                    <div class="h-8 w-px bg-zinc-900 hidden md:block"></div>
-
-                    <div class="flex flex-col gap-1">
-                        <div class="flex text-zinc-400 text-xs gap-1">
-                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                        </div>
-                        <p class="text-zinc-500 text-[10px] font-bold uppercase tracking-wider">4.9/5 Rating on <span class="text-zinc-300">Trustpilot</span></p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right Side: Structured Core Pillars -->
-            <div class="lg:col-span-5 flex items-center justify-center lg:justify-end" data-aos="fade-left" data-aos-delay="200" data-aos-duration="1500">
-                <div class="w-full max-w-[480px] flex flex-col gap-10 p-4 md:p-6">
-                    <!-- Item 1 -->
-                    <div class="flex flex-col">
-                        <span class="text-zinc-500 font-serif-display italic text-xs tracking-wider mb-2">01 / Infrastructure</span>
-                        <h3 class="text-2xl font-serif-display font-medium text-white mb-2.5 leading-tight">Custom Cloud & Web Engineering</h3>
-                        <p class="text-zinc-400 text-xs md:text-sm leading-relaxed font-body">
-                            We architect and deploy custom APIs, headless web systems, and serverless pipelines that scale seamlessly on AWS and Cloudflare.
-                        </p>
-                    </div>
-                    
-                    <!-- Item 2 -->
-                    <div class="flex flex-col pt-8 border-t border-zinc-900/60">
-                        <span class="text-zinc-500 font-serif-display italic text-xs tracking-wider mb-2">02 / Design System</span>
-                        <h3 class="text-2xl font-serif-display font-medium text-white mb-2.5 leading-tight">Premium Minimalist UI/UX</h3>
-                        <p class="text-zinc-400 text-xs md:text-sm leading-relaxed font-body">
-                            High-fidelity user interfaces engineered with maximum typographical precision, dark mode aesthetics, and micro-interactions.
-                        </p>
-                    </div>
-
-                    <!-- Item 3 -->
-                    <div class="flex flex-col pt-8 border-t border-zinc-900/60">
-                        <span class="text-zinc-500 font-serif-display italic text-xs tracking-wider mb-2">03 / Analytics</span>
-                        <h3 class="text-2xl font-serif-display font-medium text-white mb-2.5 leading-tight">Performance-Driven Strategy</h3>
-                        <p class="text-zinc-400 text-xs md:text-sm leading-relaxed font-body">
-                            Optimized query layers, distributed load balancing, and hardened data security to guarantee maximum speed and compliance.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- 2. TRUST & SOCIAL PROOF -->
-<section class="py-20 bg-transparent relative border-t border-zinc-900">
-    <div class="container mx-auto px-4 relative z-10">
-        
-        <!-- Animated Counter Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div class="pro-card group p-8 rounded-xl transition-all duration-500" data-aos="fade-up">
-                <div class="text-4xl font-bold text-white mb-2 count-up font-heading leading-none" data-target="{{ $stats['projects_done'] ?? 150 }}">0</div>
-                <div class="text-zinc-500 font-bold text-xs uppercase tracking-wider font-heading">Projects Completed</div>
-            </div>
-            
-            <div class="pro-card group p-8 rounded-xl transition-all duration-500" data-aos="fade-up" data-aos-delay="100">
-                <div class="text-4xl font-bold text-white mb-2 count-up font-heading leading-none" data-target="{{ $stats['happy_clients'] ?? 50 }}">0</div>
-                <div class="text-zinc-500 font-bold text-xs uppercase tracking-wider font-heading">Happy Clients</div>
-            </div>
-            
-            <div class="pro-card group p-8 rounded-xl transition-all duration-500" data-aos="fade-up" data-aos-delay="200">
-                <div class="text-4xl font-bold text-white mb-2 count-up font-heading leading-none" data-target="{{ $stats['experience'] ?? 10 }}">0</div>
-                <div class="text-zinc-500 font-bold text-xs uppercase tracking-wider font-heading">Years Experience</div>
-            </div>
-            
-            <div class="pro-card group p-8 rounded-xl transition-all duration-500" data-aos="fade-up" data-aos-delay="300">
-                <div class="text-4xl font-bold text-white mb-2 count-up font-heading leading-none" data-target="{{ $stats['team_members'] ?? 25 }}">0</div>
-                <div class="text-zinc-500 font-bold text-xs uppercase tracking-wider font-heading">Expert Engineers</div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- 3. SERVICES SECTION -->
-<section id="services" class="py-24 bg-transparent relative border-t border-zinc-900">
-    <div class="container mx-auto px-4 relative z-10">
-        <div class="text-center max-w-3xl mx-auto mb-20" data-aos="fade-up">
-            <span class="text-zinc-500 font-bold uppercase tracking-[0.2em] text-[10px] mb-3 block font-heading">Innovation as a Service</span>
-            <h2 class="text-4xl md:text-5xl font-medium text-white mb-6 font-serif-display leading-tight">Solutions that scale <br>with your ambition.</h2>
-            <p class="text-zinc-400 text-base font-body">We combine precision design with engineering excellence to build software that accelerates growth.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" data-aos="fade-up">
-            @foreach($services as $index => $service)
-            <div class="service-card-item group relative p-8 rounded-2xl transition-all duration-300 overflow-hidden flex flex-col justify-between min-h-[320px]">
-                <!-- Subtle Gradient Accent Line at top -->
-                <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-zinc-700/60 to-transparent group-hover:via-zinc-300 transition-all duration-500"></div>
-
-                <div>
-                    <!-- Icon & Number Badge Row -->
-                    <div class="flex items-center justify-between mb-6">
-                        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 text-white text-base shrink-0 group-hover:border-zinc-700 transition-all duration-300 shadow-sm">
-                            <i class="{{ $service->icon ?? 'fas fa-code' }}"></i>
-                        </div>
-                        <span class="text-xs font-bold uppercase tracking-widest text-zinc-500 font-heading">0{{ $index + 1 }}</span>
-                    </div>
-
-                    <!-- Title & Description -->
-                    <h3 class="text-xl font-bold text-white mb-3 font-heading tracking-tight group-hover:text-zinc-100 transition-colors">{{ $service->service_name }}</h3>
-                    <p class="text-zinc-400 text-xs md:text-sm leading-relaxed font-body mb-6">
-                        {{ \Illuminate\Support\Str::limit($service->description, 220) }}
-                    </p>
-                </div>
-
-                <!-- Bottom Link -->
-                <a href="{{ route('servicesFront.show', $service->id) }}" class="pt-4 border-t border-zinc-900/80 flex items-center justify-between group/btn text-decoration-none">
-                    <span class="text-xs font-semibold text-zinc-400 group-hover:text-white transition-colors">Explore Solution</span>
-                    <i class="fas fa-arrow-right text-xs text-zinc-400 group-hover:text-white group-hover:translate-x-1.5 transition-all duration-300"></i>
+<!-- 1. Hero Section (Stitch Concept 5 Clean Digital Agency) -->
+<section id="home" class="border-b border-border-subtle bg-surface py-16 lg:py-24">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-6 space-y-6">
+            <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block border-l-2 border-primary pl-3">
+                YOUR TRUSTED TECHNOLOGY PARTNER
+            </span>
+            <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface">
+                Smart Digital Solutions for Modern Businesses.
+            </h1>
+            <p class="font-body text-body-lg text-text-secondary max-w-xl">
+                DnrCodex builds scalable websites, mobile apps, custom software, and digital marketing systems that help startups and businesses grow with confidence.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+                <a href="{{ url('/contact') }}"
+                   class="inline-flex items-center gap-2 rounded-full bg-primary-action px-7 py-3.5 font-label text-label-md text-on-primary-action hover:bg-primary hover:text-on-primary transition-colors">
+                    <span>Start a Project</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+                <a href="{{ route('servicesFrontend.index') }}"
+                   class="inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface-card px-7 py-3.5 font-label text-label-md text-on-surface hover:border-primary/60 hover:bg-surface-elevated transition-colors">
+                    <span>Explore Our Services</span>
                 </a>
             </div>
+        </div>
+
+        <div class="lg:col-span-6">
+            <div class="overflow-hidden rounded-2xl border border-border-subtle bg-surface-card p-3">
+                <img src="{{ asset('images/hero-workstation.jpg') }}"
+                     alt="DnrCodex software engineering studio workstation"
+                     class="h-[340px] sm:h-[410px] w-full rounded-xl object-cover">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Continuous Services Text Marquee (RTL) -->
+<section aria-label="Services showcase marquee" class="marquee-wrapper border-b border-border-subtle bg-surface-secondary py-6 overflow-hidden">
+    <div class="relative overflow-hidden">
+        <div class="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-surface-secondary to-transparent" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-surface-secondary to-transparent" aria-hidden="true"></div>
+        <div class="marquee-track-rtl items-center">
+            @for ($copy = 0; $copy < 2; $copy++)
+                <div class="flex items-center gap-8 pr-8 shrink-0" @if($copy === 1) aria-hidden="true" @endif>
+                    @foreach (['WEB DEVELOPMENT', 'MOBILE APPLICATIONS', 'DIGITAL MARKETING & SEO', 'CUSTOM SOFTWARE', 'UI/UX DESIGN', 'E-COMMERCE', 'CLOUD & DEVOPS', 'AI & AUTOMATION'] as $idx => $label)
+                        <span class="font-headline text-headline-sm uppercase tracking-wider {{ $idx % 2 === 1 ? 'text-outline-white' : 'text-on-surface' }} whitespace-nowrap">{{ $label }}</span>
+                        <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"></path>
+                        </svg>
+                    @endforeach
+                </div>
+            @endfor
+        </div>
+    </div>
+</section>
+
+<!-- 3. Our Services Auto-Slider Section (All Real Services & Sub-Services from MySQL) -->
+<section id="services" class="border-b border-border-subtle bg-surface py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block border-l-2 border-primary pl-3">OUR SERVICES</span>
+                <h2 class="mt-2 font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
+                    Digital Solutions Built for Real Growth
+                </h2>
+                <p class="mt-2 max-w-2xl font-body text-body-md text-text-secondary">
+                    Explore our {{ count($services) }} core IT, software engineering, and digital marketing services with dedicated sub-services tailored to your business.
+                </p>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+                <a href="{{ route('servicesFrontend.index') }}"
+                   class="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface-card px-5 py-2.5 font-label text-label-md text-on-surface hover:border-primary hover:text-primary transition-colors">
+                    <span>View All Services</span>
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </a>
+                <button type="button" id="home-srv-prev" aria-label="Previous services"
+                        class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-strong bg-surface-card text-on-surface hover:border-primary hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+                </button>
+                <button type="button" id="home-srv-next" aria-label="Next services"
+                        class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-strong bg-surface-card text-on-surface hover:border-primary hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Services Auto-Slider -->
+        <div class="swiper home-services-swiper pb-10">
+            <div class="swiper-wrapper">
+                @foreach ($services as $idx => $service)
+                    @php
+                        $subs = \App\Models\Subservice::where('service_id', $service->id)
+                            ->where('status', '1')
+                            ->orderBy('id', 'asc')
+                            ->limit(4)
+                            ->get();
+                    @endphp
+                    <div class="swiper-slide h-auto">
+                        <article class="group relative h-full overflow-hidden rounded-2xl border border-border-subtle bg-surface-card p-6 hover:border-primary/60 hover:bg-surface-elevated transition-all flex flex-col justify-between">
+                            <!-- Top Azure Accent Bar -->
+                            <div class="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#00D8FF] via-[#0084F0] to-transparent opacity-60 group-hover:opacity-100 transition-opacity"></div>
+
+                            <div>
+                                <!-- Icon + Number + Sub-Service Count -->
+                                <div class="mb-5 flex items-center justify-between gap-2">
+                                    <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary-tint text-primary border border-primary/25">
+                                        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">
+                                            {{ $serviceIcons[$idx % count($serviceIcons)] }}
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        @if ($subs->count() > 0)
+                                            <span class="rounded-full border border-primary/30 bg-primary-tint px-2.5 py-0.5 font-mono text-[11px] text-on-primary-tint">
+                                                {{ $subs->count() }} Sub-Services
+                                            </span>
+                                        @endif
+                                        <span class="font-mono text-mono-sm text-text-secondary">
+                                            {{ str_pad($idx + 1, 2, '0', STR_PAD_LEFT) }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <h3 class="font-headline text-title-md text-on-surface group-hover:text-primary transition-colors mb-2">
+                                    {{ $service->service_name }}
+                                </h3>
+                                <p class="font-body text-body-sm text-text-secondary line-clamp-2 mb-5">
+                                    {{ \Illuminate\Support\Str::limit(strip_tags($service->description), 120) }}
+                                </p>
+
+                                <!-- Real Sub-Services List -->
+                                @if ($subs->count() > 0)
+                                    <div class="rounded-xl border border-border-subtle/80 bg-surface/60 p-3.5 space-y-2 mb-6">
+                                        @foreach ($subs as $sub)
+                                            <a href="{{ route('SubServicesFront.show', $sub->slug ?: $sub->id) }}"
+                                               class="flex items-center gap-2 font-body text-[13px] text-text-secondary hover:text-primary transition-colors">
+                                                <span class="material-symbols-outlined text-primary text-[15px] shrink-0" aria-hidden="true">check_circle</span>
+                                                <span class="truncate">{{ $sub->subservice_name }}</span>
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+
+                            <!-- Card Footer Actions -->
+                            <div class="pt-4 border-t border-border-subtle flex items-center justify-between gap-3">
+                                <a href="{{ route('servicesFront.show', $service->slug ?: $service->id) }}"
+                                   class="inline-flex items-center gap-1.5 font-label text-label-md text-primary hover:text-on-surface transition-colors">
+                                    <span>Explore Service</span>
+                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                                </a>
+                                <a href="{{ url('/contact') }}"
+                                   class="font-mono text-mono-sm text-text-secondary hover:text-on-surface transition-colors">
+                                    Get Quote
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+                @endforeach
+            </div>
+
+            <!-- Services Slider Pagination -->
+            <div class="mt-6 flex justify-center">
+                <div class="home-services-pagination !static !w-auto flex items-center gap-1.5"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4. About Us Section (2-Column) -->
+<section id="about" class="border-b border-border-subtle bg-surface-secondary py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-6">
+            <div class="overflow-hidden rounded-2xl border border-border-subtle bg-surface-card p-3">
+                <img src="{{ asset('images/hero-workstation.jpg') }}"
+                     alt="DnrCodex engineering team workspace in Ahmedabad"
+                     class="h-[340px] w-full rounded-xl object-cover">
+            </div>
+        </div>
+        <div class="lg:col-span-6 space-y-5">
+            <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">ABOUT DNRCODEX</span>
+            <h2 class="font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
+                A Practical Engineering Partner Committed to Long-Term Quality.
+            </h2>
+            <p class="font-body text-body-md text-text-secondary">
+                Based in Ahmedabad, Gujarat, DnrCodex partners with founders, SMEs, and growing enterprises to ship clean, maintainable web platforms, Flutter &amp; mobile applications, and performance-driven digital marketing campaigns.
+            </p>
+            <ul class="space-y-3 pt-1 font-body text-body-sm text-text-secondary">
+                <li class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">check_circle</span>
+                    <span>Direct communication with senior engineers from kickoff to launch</span>
+                </li>
+                <li class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">check_circle</span>
+                    <span>Clean, documented codebases built for speed, SEO, and scalability</span>
+                </li>
+                <li class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">check_circle</span>
+                    <span>Transparent milestones, on-time delivery, and reliable post-launch support</span>
+                </li>
+            </ul>
+            <div class="pt-3">
+                <a href="{{ url('/about') }}"
+                   class="inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface-card px-6 py-3 font-label text-label-md text-on-surface hover:border-primary/60 hover:bg-surface-elevated transition-colors">
+                    <span>More About Us</span>
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. Featured Projects Auto-Slider Section (All Real MySQL Projects + Working Category Filter Tabs) -->
+<section id="portfolio" class="border-b border-border-subtle bg-surface py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+                <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">OUR PORTFOLIO</span>
+                <h2 class="mt-2 font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
+                    Featured Projects We&#39;ve Delivered
+                </h2>
+                <p class="mt-2 max-w-2xl font-body text-body-md text-text-secondary">
+                    Real-world web applications, mobile apps, and digital platforms built for clients across industries.
+                </p>
+            </div>
+
+            <!-- Category Filter Pills + Slider Controls -->
+            <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter projects by category">
+                <button type="button"
+                        data-project-filter="all"
+                        aria-selected="true"
+                        class="project-filter-btn rounded-full border border-primary/50 bg-primary-tint px-4 py-2 font-label text-label-md text-on-primary-tint transition-colors">
+                    All Projects ({{ $projects->count() }})
+                </button>
+                @foreach ($projectFilterCategories as $catName)
+                    <button type="button"
+                            data-project-filter="{{ \Illuminate\Support\Str::slug($catName) }}"
+                            aria-selected="false"
+                            class="project-filter-btn rounded-full border border-border-subtle bg-surface-card px-4 py-2 font-label text-label-md text-text-secondary hover:border-border-strong hover:text-on-surface transition-colors">
+                        {{ $catName }}
+                    </button>
+                @endforeach
+            </div>
+        </div>
+
+        <!-- Auto-Slider Carousel -->
+        <div class="relative">
+            <div class="swiper home-projects-swiper pb-12">
+                <div class="swiper-wrapper" id="home-projects-track">
+                    @foreach ($projects as $proj)
+                        @php
+                            $catLabel = $proj->service->service_name ?? 'Web Development';
+                            $catSlug = \Illuminate\Support\Str::slug($catLabel);
+                            $imgSrc = $proj->image
+                                ? (\Illuminate\Support\Str::startsWith($proj->image, ['http://', 'https://']) ? $proj->image : asset('storage/' . $proj->image))
+                                : asset('images/hero-workstation.jpg');
+                            $techs = is_array($proj->technologies) ? array_slice($proj->technologies, 0, 3) : [];
+                            $appCount = is_array($proj->apps_data) ? count($proj->apps_data) : 0;
+                        @endphp
+                        <div class="swiper-slide h-auto" data-project-category="{{ $catSlug }}">
+                            <article class="group h-full overflow-hidden rounded-xl border border-border-subtle bg-surface-card hover:border-primary/50 transition-all flex flex-col">
+                                <!-- Full-Frame Screenshot Stage (Zero Cropping for Mobile Apps & Websites) -->
+                                <div class="relative h-60 w-full overflow-hidden bg-[#030712] border-b border-border-subtle p-3 flex items-center justify-center">
+                                    @if ($appCount > 1)
+                                        <span class="absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-primary-action px-3 py-1 font-mono text-[11px] font-semibold text-white">
+                                            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">apps</span>
+                                            <span>{{ $appCount }} Apps</span>
+                                        </span>
+                                    @endif
+                                    <img src="{{ $imgSrc }}"
+                                         alt="{{ $proj->title }}"
+                                         loading="lazy"
+                                         class="max-h-full max-w-full w-auto h-auto rounded-lg object-contain group-hover:scale-[1.03] transition-transform duration-300">
+                                </div>
+                                <div class="p-6 flex flex-col flex-1 justify-between space-y-4">
+                                    <div class="space-y-2.5">
+                                        <span class="inline-block rounded bg-primary-tint px-2.5 py-1 font-mono text-mono-sm text-on-primary-tint">
+                                            {{ $catLabel }}
+                                        </span>
+                                        <h3 class="font-title text-title-md text-on-surface group-hover:text-primary transition-colors">
+                                            {{ $proj->title }}
+                                        </h3>
+                                        <p class="font-body text-body-sm text-text-secondary line-clamp-2">
+                                            {{ $proj->short_description ?: \Illuminate\Support\Str::limit(strip_tags($proj->description), 115) }}
+                                        </p>
+                                    </div>
+
+                                    <div class="space-y-4">
+                                        @if (count($techs))
+                                            <div class="flex flex-wrap gap-1.5">
+                                                @foreach ($techs as $t)
+                                                    <span class="rounded border border-border-subtle bg-surface px-2.5 py-0.5 font-mono text-mono-sm text-text-secondary">{{ $t }}</span>
+                                                @endforeach
+                                            </div>
+                                        @endif
+
+                                        <div class="pt-3 border-t border-border-subtle flex items-center justify-between">
+                                            <a href="{{ route('projects.show', $proj->slug ?: $proj->id) }}"
+                                               class="inline-flex items-center gap-1.5 font-label text-label-md text-primary hover:text-on-surface transition-colors">
+                                                <span>View Project</span>
+                                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                                            </a>
+                                            @if (!empty($proj->project_url))
+                                                <a href="{{ $proj->project_url }}" target="_blank" rel="noopener"
+                                                   class="inline-flex items-center gap-1 font-mono text-mono-sm text-text-secondary hover:text-on-surface transition-colors">
+                                                    <span>Live</span>
+                                                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+                                                </a>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    @endforeach
+                </div>
+
+                <!-- Slider Controls & Pagination -->
+                <div class="mt-6 flex items-center justify-between">
+                    <div class="home-projects-pagination !static !w-auto flex items-center gap-1.5"></div>
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" id="home-proj-prev" aria-label="Previous projects"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-strong bg-surface-card text-on-surface hover:border-primary hover:text-primary transition-colors">
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+                        </button>
+                        <button type="button" id="home-proj-next" aria-label="Next projects"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-strong bg-surface-card text-on-surface hover:border-primary hover:text-primary transition-colors">
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center">
+            <a href="{{ route('projects.index') }}"
+               class="inline-flex items-center gap-2 rounded-full bg-primary-action px-7 py-3.5 font-label text-label-md text-on-primary-action hover:bg-primary hover:text-on-primary transition-colors">
+                <span>View All {{ $projects->count() }} Projects</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- 6. Dual-Row Technology Logo Marquee -->
+@include('partials.tech_marquee')
+
+<!-- 7. 4-Step Process Grid -->
+<section class="border-b border-border-subtle bg-surface-secondary py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="mb-12 max-w-2xl">
+            <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">HOW WE WORK</span>
+            <h2 class="mt-2 font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
+                A Simple, Structured Delivery Process
+            </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            @foreach ([
+                ['step' => 'STEP 01', 'title' => 'Discovery & Scope', 'desc' => 'We clarify your business goals, user flows, technical requirements, and timeline upfront.'],
+                ['step' => 'STEP 02', 'title' => 'UI/UX & Architecture', 'desc' => 'Clean wireframes, brand-aligned interfaces, and scalable database & API architecture.'],
+                ['step' => 'STEP 03', 'title' => 'Agile Engineering', 'desc' => 'Iterative sprint builds with live staging previews, clean code, and thorough QA testing.'],
+                ['step' => 'STEP 04', 'title' => 'Launch & Growth', 'desc' => 'Smooth cloud deployment, SEO optimization, analytics setup, and ongoing maintenance.'],
+            ] as $item)
+                <div class="rounded-xl border border-border-subtle bg-surface-card p-6 space-y-3">
+                    <span class="font-mono text-mono-sm text-primary block">{{ $item['step'] }}</span>
+                    <h3 class="font-title text-title-md text-on-surface">{{ $item['title'] }}</h3>
+                    <p class="font-body text-body-sm text-text-secondary">{{ $item['desc'] }}</p>
+                </div>
             @endforeach
         </div>
     </div>
 </section>
 
-<!-- 4. WHY PARTNER WITH US -->
-<section class="py-24 bg-transparent relative border-t border-zinc-900">
-    <div class="container mx-auto px-4 relative z-10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-            <!-- Left Side -->
-            <div class="lg:col-span-5" data-aos="fade-right">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-zinc-800 bg-zinc-950/40 mb-6 font-bold text-[10px] text-zinc-400 uppercase tracking-widest font-heading">
-                    Why Partner With Us
+<!-- 8. Why Choose DnrCodex + Native FAQ Accordion (5:7 Split) -->
+<section class="border-b border-border-subtle bg-surface py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div class="lg:col-span-5 space-y-5">
+            <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">WHY CHOOSE US</span>
+            <h2 class="font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
+                Built for Clarity, Speed, and Reliability.
+            </h2>
+            <p class="font-body text-body-md text-text-secondary">
+                No bloated agency layers or hidden costs — just dedicated engineering, responsive communication, and digital products that deliver measurable business results.
+            </p>
+            <div class="grid grid-cols-3 gap-3 pt-2">
+                <div class="rounded-xl border border-border-subtle bg-surface-card p-4">
+                    <p class="font-headline text-headline-sm text-primary">{{ $stats['projects_done'] ?? $projects->count() }}</p>
+                    <p class="font-body text-xs sm:text-body-sm text-text-secondary mt-1">Completed Projects</p>
                 </div>
-                <h2 class="text-4xl md:text-5xl font-medium mb-6 font-serif-display leading-tight text-white">We build software to drive business success.</h2>
-                <p class="text-zinc-400 text-sm md:text-base mb-8 leading-relaxed">
-                    Over 500+ developers and companies depend on our expert teams to deploy scalable, secure digital systems for long-term operations.
-                </p>
-                
-                <div class="grid grid-cols-2 gap-8 mb-10">
-                    <div class="flex flex-col gap-1.5">
-                        <span class="text-3xl font-bold text-white font-heading">98%</span>
-                        <p class="text-zinc-500 font-semibold text-xs uppercase tracking-wider">Retention Rate</p>
-                    </div>
-                    <div class="flex flex-col gap-1.5">
-                        <span class="text-3xl font-bold text-white font-heading">24/7</span>
-                        <p class="text-zinc-500 font-semibold text-xs uppercase tracking-wider">Expert Support</p>
-                    </div>
+                <div class="rounded-xl border border-border-subtle bg-surface-card p-4">
+                    <p class="font-headline text-headline-sm text-on-surface">{{ $stats['experience'] ?? '2.5+' }} <span class="text-base font-semibold text-primary">Yrs</span></p>
+                    <p class="font-body text-xs sm:text-body-sm text-text-secondary mt-1">Experience</p>
                 </div>
-
-                <div>
-                    <a href="{{ url('/about') }}" id="why-choose-us-link" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300 font-semibold text-xs hover:bg-zinc-900 transition-all">
-                        Learn Our Process <i class="fas fa-arrow-right text-zinc-500 text-[10px] ml-1"></i>
-                    </a>
+                <div class="rounded-xl border border-border-subtle bg-surface-card p-4">
+                    <p class="font-headline text-headline-sm text-on-surface">{{ count($services) }}</p>
+                    <p class="font-body text-xs sm:text-body-sm text-text-secondary mt-1">Core Services</p>
                 </div>
             </div>
+        </div>
 
-            <!-- Right Side: Features Grid -->
-            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6" data-aos="fade-left">
-                <!-- Feature Card 1 -->
-                <div class="p-6 rounded-xl bg-zinc-950/40 border border-zinc-900/60 hover:border-zinc-800 transition-all duration-300 group">
-                    <div class="w-9 h-9 rounded-lg bg-zinc-900 flex items-center justify-center text-zinc-400 mb-5 group-hover:bg-white group-hover:text-black transition-all">
-                        <i class="fas fa-layer-group text-sm"></i>
-                    </div>
-                    <h4 class="text-base font-semibold mb-2 text-white font-heading">Scalable Architecture</h4>
-                    <p class="text-zinc-500 text-xs leading-relaxed">Systems built to handle millions of requests with optimal query latency.</p>
-                </div>
-                <!-- Feature Card 2 -->
-                <div class="p-6 rounded-xl bg-zinc-950/40 border border-zinc-900/60 hover:border-zinc-800 transition-all duration-300 group">
-                    <div class="w-9 h-9 rounded-lg bg-zinc-900 flex items-center justify-center text-zinc-400 mb-5 group-hover:bg-white group-hover:text-black transition-all">
-                        <i class="fas fa-code text-sm"></i>
-                    </div>
-                    <h4 class="text-base font-semibold mb-2 text-white font-heading">Clean Code Structure</h4>
-                    <p class="text-zinc-500 text-xs leading-relaxed">Maintainable, testable, and robust framework architectures.</p>
-                </div>
-                <!-- Feature Card 3 -->
-                <div class="p-6 rounded-xl bg-zinc-950/40 border border-zinc-900/60 hover:border-zinc-800 transition-all duration-300 group">
-                    <div class="w-9 h-9 rounded-lg bg-zinc-900 flex items-center justify-center text-zinc-400 mb-5 group-hover:bg-white group-hover:text-black transition-all">
-                        <i class="fas fa-bolt text-sm"></i>
-                    </div>
-                    <h4 class="text-base font-semibold mb-2 text-white font-heading">Fast Delivery</h4>
-                    <p class="text-zinc-500 text-xs leading-relaxed">Rapid, agile deployment pipeline matching high-velocity targets.</p>
-                </div>
-                <!-- Feature Card 4 -->
-                <div class="p-6 rounded-xl bg-zinc-950/40 border border-zinc-900/60 hover:border-zinc-800 transition-all duration-300 group">
-                    <div class="w-9 h-9 rounded-lg bg-zinc-900 flex items-center justify-center text-zinc-400 mb-5 group-hover:bg-white group-hover:text-black transition-all">
-                        <i class="fas fa-shield-alt text-sm"></i>
-                    </div>
-                    <h4 class="text-base font-semibold mb-2 text-white font-heading">Quality Assurance</h4>
-                    <p class="text-zinc-500 text-xs leading-relaxed">Rigorous automated testing for bulletproof releases.</p>
-                </div>
-            </div>
+        <div class="lg:col-span-7 rounded-xl border border-border-subtle bg-surface-card px-6 py-2 divide-y divide-border-subtle">
+            <details name="home-faq" open class="group py-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between font-title text-title-sm text-on-surface">
+                    <span>What types of projects does DnrCodex build?</span>
+                    <span class="material-symbols-outlined text-text-secondary group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+                </summary>
+                <p class="pt-2.5 font-body text-body-sm text-text-secondary">We build responsive business websites, Laravel &amp; React web applications, Flutter mobile apps (Android &amp; iOS), custom CRM/ERP software, e-commerce platforms, and run full digital marketing &amp; SEO campaigns.</p>
+            </details>
+            <details name="home-faq" class="group py-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between font-title text-title-sm text-on-surface">
+                    <span>How long does a typical website or app take?</span>
+                    <span class="material-symbols-outlined text-text-secondary group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+                </summary>
+                <p class="pt-2.5 font-body text-body-sm text-text-secondary">Business websites typically launch in 2 to 4 weeks. Custom web applications, e-commerce stores, and mobile apps take 4 to 10 weeks depending on scope and integrations.</p>
+            </details>
+            <details name="home-faq" class="group py-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between font-title text-title-sm text-on-surface">
+                    <span>Do you offer ongoing maintenance and post-launch support?</span>
+                    <span class="material-symbols-outlined text-text-secondary group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+                </summary>
+                <p class="pt-2.5 font-body text-body-sm text-text-secondary">Yes. We provide ongoing maintenance, security updates, cloud hosting management, performance monitoring, and feature enhancements after launch.</p>
+            </details>
+            <details name="home-faq" class="group py-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between font-title text-title-sm text-on-surface">
+                    <span>Can you redesign or modernize our existing website or software?</span>
+                    <span class="material-symbols-outlined text-text-secondary group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+                </summary>
+                <p class="pt-2.5 font-body text-body-sm text-text-secondary">Absolutely. We audit your current platform, upgrade the UI/UX and backend architecture, and migrate your live data safely without disrupting daily operations.</p>
+            </details>
         </div>
     </div>
 </section>
 
-<!-- 5. PORTFOLIO PREVIEW -->
-<section class="py-24 bg-transparent relative border-t border-zinc-900 overflow-hidden">
-    <div class="container mx-auto px-4">
-        <!-- Section Header -->
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-12 gap-8">
-            <div class="max-w-2xl" data-aos="fade-right">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-800 bg-zinc-950/60 text-zinc-400 font-bold text-[10px] uppercase tracking-widest mb-4 font-heading shadow-inner">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Selected Engineering Works
+<!-- 9. Reverse Direction Engineering Values Marquee (LTR) -->
+<section aria-label="Core engineering values marquee" class="marquee-wrapper border-b border-border-subtle bg-surface-secondary py-7 overflow-hidden">
+    <div class="relative overflow-hidden">
+        <div class="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-surface-secondary to-transparent" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-surface-secondary to-transparent" aria-hidden="true"></div>
+        <div class="marquee-track-ltr items-center">
+            @for ($copy = 0; $copy < 2; $copy++)
+                <div class="flex items-center gap-8 pr-8 shrink-0" @if($copy === 1) aria-hidden="true" @endif>
+                    @foreach (['INNOVATION', 'QUALITY', 'PERFORMANCE', 'SCALABILITY', 'SECURITY', 'RELIABILITY', 'DIGITAL GROWTH'] as $idx => $word)
+                        <span class="font-headline text-headline-sm uppercase tracking-wider {{ $idx % 2 === 1 ? 'text-outline-white' : 'text-on-surface' }} whitespace-nowrap">{{ $word }}</span>
+                        <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"></path>
+                        </svg>
+                    @endforeach
                 </div>
-                <h2 class="text-4xl md:text-5xl font-medium text-white font-serif-display leading-tight">
-                    Architecting next-gen <br><span class="text-zinc-400 italic font-normal">digital products & platforms.</span>
+            @endfor
+        </div>
+    </div>
+</section>
+
+<!-- 10. Real Client Testimonials Auto-Slider -->
+@if (isset($testimonials) && $testimonials->count() > 0)
+<section class="border-b border-border-subtle bg-surface py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block border-l-2 border-primary pl-3">CLIENT FEEDBACK</span>
+                <h2 class="mt-2 font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
+                    Trusted by Growing Businesses
                 </h2>
             </div>
-            <div data-aos="fade-left" class="flex items-center gap-3">
-                <a href="{{ url('/projects') }}" class="group inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-zinc-700 bg-zinc-950/40 text-white font-semibold text-xs hover:bg-zinc-900 hover:border-zinc-500 transition-all shadow-lg">
-                    View All <i class="fas fa-arrow-right text-[10px] ml-1 group-hover:translate-x-1 transition-transform"></i>
+            <div class="flex items-center gap-3 shrink-0">
+                <a href="{{ url('/testimonials') }}"
+                   class="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface-card px-5 py-2.5 font-label text-label-md text-on-surface hover:border-primary hover:text-primary transition-colors">
+                    <span>All Testimonials</span>
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
                 </a>
+                <button type="button" id="home-test-prev" aria-label="Previous testimonial"
+                        class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-strong bg-surface-card text-on-surface hover:border-primary hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+                </button>
+                <button type="button" id="home-test-next" aria-label="Next testimonial"
+                        class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-strong bg-surface-card text-on-surface hover:border-primary hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+                </button>
             </div>
         </div>
 
-        @php
-            $portfolioList = [
-                [
-                    'id' => 1,
-                    'name' => 'FinTech Banking & Crypto Suite',
-                    'category' => 'Web App & Financial AI',
-                    'desc' => 'Next-generation banking suite with real-time transaction tracking, crypto analytics, and biometric security.',
-                    'tech' => ['React.js', 'Laravel 11', 'AWS'],
-                    'images' => [asset('img/projects/fintech.jpg'), asset('img/project-1.jpg'), asset('img/project-4.jpg')],
-                ],
-                [
-                    'id' => 2,
-                    'name' => 'AI SaaS Cloud Analytics Suite',
-                    'category' => 'SaaS & Cloud Infrastructure',
-                    'desc' => 'High-throughput automated metrics dashboard monitor with automated scaling and server health telemetry.',
-                    'tech' => ['Next.js', 'Node.js', 'Docker'],
-                    'images' => [asset('img/projects/saas.jpg'), asset('img/project-2.jpg'), asset('img/project-5.jpg')],
-                ],
-                [
-                    'id' => 3,
-                    'name' => 'Luxury E-Commerce & Retail Store',
-                    'category' => 'E-Commerce & Mobile',
-                    'desc' => 'Ultra-fast headless commerce platform featuring 3D product previews and instant global checkout.',
-                    'tech' => ['Vue.js', 'Laravel API', 'Stripe'],
-                    'images' => [asset('img/projects/ecommerce.jpg'), asset('img/project-3.jpg'), asset('img/project-6.jpg')],
-                ],
-                [
-                    'id' => 4,
-                    'name' => 'Healthcare & Patient Portal',
-                    'category' => 'UI/UX & Telemedicine',
-                    'desc' => 'Accessibility-first doctor appointment scheduling portal with real-time video consultation tools.',
-                    'tech' => ['Figma UI', 'Vue.js', 'WCAG'],
-                    'images' => [asset('img/project-1.jpg'), asset('img/projects/fintech.jpg'), asset('img/project-2.jpg')],
-                ],
-                [
-                    'id' => 5,
-                    'name' => 'AWS Microservices Architecture',
-                    'category' => 'Cloud & DevOps Engineering',
-                    'desc' => 'Decomposed monolithic application into 22 dockerized container services managed with Terraform.',
-                    'tech' => ['Docker', 'Terraform', 'AWS ECS'],
-                    'images' => [asset('img/project-2.jpg'), asset('img/projects/saas.jpg'), asset('img/project-3.jpg')],
-                ],
-                [
-                    'id' => 6,
-                    'name' => 'AI SEO Engine & Growth Suite',
-                    'category' => 'SEO & Growth Marketing',
-                    'desc' => 'Automated keyword tracking and AI meta content generation suite managing 250k daily active keywords.',
-                    'tech' => ['Python', 'Django', 'Ahrefs API'],
-                    'images' => [asset('img/project-3.jpg'), asset('img/projects/ecommerce.jpg'), asset('img/project-1.jpg')],
-                ],
-            ];
-            // Duplicate 6 items to 12 so 3 groups of 4 cards render EXACTLY 3 pagination dots
-            $portfolioLoop = array_merge($portfolioList, $portfolioList);
-        @endphp
-
-        <!-- Swiper Container for 4-Card Auto-Scrolling Carousel -->
-        <div class="swiper portfolioSwiper !pb-4">
+        <div class="swiper home-testimonials-swiper pb-10">
             <div class="swiper-wrapper">
-                @foreach($portfolioLoop as $pIndex => $pItem)
-                <div class="swiper-slide">
-                    <div class="portfolio-card-item group">
-                        <!-- Full Image & Internal Auto-Slide Container -->
-                        <div class="relative w-full h-full overflow-hidden flex-1 card-internal-container">
-                            <div class="card-internal-slider absolute inset-0 w-full h-full">
-                                @foreach($pItem['images'] as $imgIndex => $imgUrl)
-                                <img src="{{ $imgUrl }}" alt="{{ $pItem['name'] }}" class="internal-slide-img absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-all duration-700 {{ $imgIndex === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0' }}" data-internal-index="{{ $imgIndex }}">
-                                @endforeach
-                            </div>
-
-                            <!-- Active Indicator Dots at Bottom of Card Image Area -->
-                            <div class="absolute bottom-3 left-0 right-0 z-20 flex justify-center items-center gap-1.5 group-hover:opacity-0 transition-opacity duration-300 pointer-events-none">
-                                @foreach($pItem['images'] as $imgIndex => $imgUrl)
-                                <span class="internal-dot h-1.5 rounded-full transition-all duration-300 {{ $imgIndex === 0 ? 'w-5 bg-white' : 'w-1.5 bg-white/40' }}" data-internal-dot="{{ $imgIndex }}"></span>
-                                @endforeach
-                            </div>
-
-                            <!-- Hover Overlay for Crisp Details -->
-                            <div class="absolute inset-0 bg-zinc-950/95 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 z-30 flex flex-col justify-end p-5 md:p-6">
-                                <!-- Category Badge -->
-                                <div class="mb-2">
-                                    <span class="inline-block px-2.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-300 text-[9px] font-mono font-bold tracking-wider uppercase">
-                                        <i class="fas fa-code text-emerald-400 mr-1"></i> {{ $pItem['category'] }}
-                                    </span>
+                @foreach ($testimonials as $t)
+                    @php
+                        $tImg = $t->image
+                            ? (\Illuminate\Support\Str::startsWith($t->image, ['http://', 'https://']) ? $t->image : asset($t->image))
+                            : null;
+                        $initials = collect(explode(' ', trim($t->name ?? 'DC')))
+                            ->filter()
+                            ->map(fn ($part) => strtoupper(substr($part, 0, 1)))
+                            ->take(2)
+                            ->implode('');
+                    @endphp
+                    <div class="swiper-slide h-auto">
+                        <article class="h-full rounded-2xl border border-border-subtle bg-surface-card p-6 hover:border-primary/50 transition-colors flex flex-col justify-between space-y-6">
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-0.5 text-primary">
+                                        @for ($s = 0; $s < ($t->rating ?? 5); $s++)
+                                            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                                        @endfor
+                                    </div>
+                                    <span class="material-symbols-outlined text-primary/30 text-[28px]" aria-hidden="true">format_quote</span>
                                 </div>
-
-                                <!-- Title -->
-                                <h3 class="text-lg font-bold text-white mb-2 font-serif-display leading-snug">{{ $pItem['name'] }}</h3>
-                                
-                                <!-- Short Description -->
-                                <p class="text-zinc-400 text-[11px] line-clamp-2 mb-3 leading-relaxed font-body">
-                                    {{ $pItem['desc'] }}
+                                <p class="font-body text-body-sm text-text-secondary leading-relaxed">
+                                    “{{ $t->review }}”
                                 </p>
-
-                                <!-- Tech Stack Pills -->
-                                <div class="flex flex-wrap gap-1 mb-4">
-                                    @foreach($pItem['tech'] as $techItem)
-                                    <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 text-[9px] font-mono">{{ $techItem }}</span>
-                                    @endforeach
-                                </div>
-
-                                <!-- Action Button -->
-                                <div>
-                                    <a href="{{ url('/projects/'.$pItem['id']) }}" class="inline-flex items-center justify-center gap-1.5 w-full px-4 py-2.5 rounded-lg bg-white text-black font-bold text-xs hover:bg-zinc-200 transition-all shadow-md">
-                                        Explore Case Study <i class="fas fa-arrow-right text-[10px]"></i>
-                                    </a>
+                            </div>
+                            <div class="pt-4 border-t border-border-subtle flex items-center gap-3.5">
+                                @if ($tImg)
+                                    <img src="{{ $tImg }}" alt="{{ $t->name }}" loading="lazy"
+                                         class="h-11 w-11 rounded-full object-cover border border-primary/35 shrink-0">
+                                @else
+                                    <div class="h-11 w-11 rounded-full bg-primary-tint border border-primary/35 text-primary font-headline text-sm font-bold flex items-center justify-center shrink-0">
+                                        {{ $initials }}
+                                    </div>
+                                @endif
+                                <div class="min-w-0">
+                                    <p class="font-title text-title-sm text-on-surface truncate">{{ $t->name }}</p>
+                                    <p class="font-mono text-mono-sm text-text-secondary truncate">{{ $t->designation }}</p>
                                 </div>
                             </div>
-                        </div>
+                        </article>
                     </div>
-                </div>
                 @endforeach
             </div>
-        </div>
 
-        <!-- Swiper Bottom Controls Bar (Prev Arrow, Pagination Dots, Next Arrow - Clean Single Click) -->
-        <div class="portfolio-pagination-container z-30 relative">
-            <button type="button" id="portfolio-btn-prev" class="portfolio-prev-btn w-9 h-9 rounded-full border border-zinc-800 bg-zinc-950 text-white flex items-center justify-center hover:bg-white hover:text-black transition-all shadow-md cursor-pointer shrink-0">
-                <i class="fas fa-chevron-left text-xs"></i>
-            </button>
-            
-            <div class="swiper-pagination portfolio-pagination"></div>
-
-            <button type="button" id="portfolio-btn-next" class="portfolio-next-btn w-9 h-9 rounded-full border border-zinc-800 bg-zinc-950 text-white flex items-center justify-center hover:bg-white hover:text-black transition-all shadow-md cursor-pointer shrink-0">
-                <i class="fas fa-chevron-right text-xs"></i>
-            </button>
-        </div>
-    </div>
-</section>
-
-<!-- 6. TESTIMONIALS -->
-<section class="py-24 bg-transparent relative border-t border-zinc-900 overflow-hidden">
-    <div class="container mx-auto px-4 relative z-10">
-        <div class="text-center max-w-2xl mx-auto mb-16" data-aos="fade-up">
-            <div class="inline-block px-3 py-1 rounded-full border border-zinc-800 bg-zinc-950/40 text-zinc-400 font-bold text-[10px] uppercase tracking-widest mb-3 font-heading">
-                Client Voices
-            </div>
-            <h2 class="text-4xl md:text-5xl font-medium text-white mb-6 font-serif-display leading-tight">Trusted by Industry leaders.</h2>
-        </div>
-
-        @php
-            $defaultTestimonials = [
-                [
-                    'name' => 'Alexander Wright',
-                    'designation' => 'CTO & Co-Founder, Nexus Financial',
-                    'rating' => 5,
-                    'review' => 'DnrCodex transformed our legacy monolith into a ultra-scalable microservices platform. Their technical precision and speed delivered our product 3 weeks ahead of schedule.',
-                    'image' => asset('img/testimonial-1.jpg')
-                ],
-                [
-                    'name' => 'Sophia Martinez',
-                    'designation' => 'VP of Product, CloudScale AI',
-                    'rating' => 5,
-                    'review' => 'The UI/UX design and real-time dashboard engineering exceeded all our expectations. Our user retention jumped 42% within the first month after launch.',
-                    'image' => asset('img/testimonial-2.jpg')
-                ],
-                [
-                    'name' => 'Marcus Vance',
-                    'designation' => 'Founder & CEO, Aurum E-Commerce',
-                    'rating' => 5,
-                    'review' => 'Exceptional code quality and deep engineering standards. Their team handled complex Stripe integrations and 3D product previews flawlessly.',
-                    'image' => asset('img/testimonial-3.jpg')
-                ],
-                [
-                    'name' => 'Elena Rostova',
-                    'designation' => 'Head of Engineering, BioTech Health',
-                    'rating' => 5,
-                    'review' => 'Reliable, agile, and communicative. DnrCodex built a HIPAA-compliant portal that our clinical partners and patients love using daily.',
-                    'image' => asset('img/testimonial-4.jpg')
-                ],
-            ];
-
-            $testimonialList = (isset($testimonials) && count($testimonials) > 0) ? $testimonials : $defaultTestimonials;
-        @endphp
-
-        <div class="swiper testimonialSwiper !pb-20">
-            <div class="swiper-wrapper">
-                @foreach($testimonialList as $tItem)
-                @php
-                    $tName = is_object($tItem) ? $tItem->name : $tItem['name'];
-                    $tDesig = is_object($tItem) ? $tItem->designation : $tItem['designation'];
-                    $tRating = is_object($tItem) ? $tItem->rating : $tItem['rating'];
-                    $tReview = is_object($tItem) ? $tItem->review : $tItem['review'];
-                    $tImg = is_object($tItem) ? asset($tItem->image ?? 'img/testimonial-1.jpg') : $tItem['image'];
-                @endphp
-                <div class="swiper-slide h-auto">
-                    <div class="bg-zinc-950/80 p-8 rounded-xl border border-zinc-800 flex flex-col h-full mx-3 hover:border-zinc-700 transition-all duration-300 shadow-xl">
-                        <div class="flex text-amber-400 mb-6 items-center gap-1">
-                            @for($i = 1; $i <= 5; $i++)
-                                <i class="{{ $i <= $tRating ? 'fas' : 'far' }} fa-star text-xs"></i>
-                            @endfor
-                        </div>
-                        <p class="text-zinc-300 text-sm font-medium leading-relaxed mb-8 flex-grow italic font-body">
-                            "{{ $tReview }}"
-                        </p>
-                        <div class="flex items-center gap-4 pt-5 border-t border-zinc-900 mt-auto">
-                            <div class="relative">
-                                <img src="{{ $tImg }}" alt="{{ $tName }}" class="w-11 h-11 rounded-full object-cover border border-zinc-700">
-                            </div>
-                            <div>
-                                <h5 class="font-bold text-white text-sm font-heading">{{ $tName }}</h5>
-                                <p class="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider font-heading">{{ $tDesig }}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
-            </div>
-            <div class="swiper-pagination testimonial-pagination !-bottom-2"></div>
-        </div>
-    </div>
-</section>
-
-<!-- 7. CTA SECTION -->
-<section class="py-24 relative bg-transparent border-t border-zinc-900 overflow-hidden">
-    <div class="container mx-auto px-4">
-        <div class="relative bg-zinc-950 border border-zinc-900 rounded-xl p-12 md:p-24 overflow-hidden">
-            <!-- Glow elements -->
-            <div class="hidden sm:block absolute top-0 right-0 w-[450px] h-[450px] bg-zinc-800/10 rounded-full blur-[110px] -translate-y-1/2 translate-x-1/2"></div>
-            <div class="hidden sm:block absolute bottom-0 left-0 w-[350px] h-[350px] bg-zinc-900/10 rounded-full blur-[90px] translate-y-1/2 -translate-x-1/2"></div>
-            
-            <div class="relative z-10 flex flex-col items-center text-center max-w-3xl mx-auto">
-                <div class="px-4 py-1.5 rounded-full border border-zinc-800 bg-zinc-950/40 text-zinc-400 font-bold text-[10px] uppercase tracking-widest mb-6 font-heading" data-aos="fade-up">
-                    Ready to Scale?
-                </div>
-                <h2 class="text-4xl md:text-6xl font-medium text-white mb-6 font-serif-display leading-tight" data-aos="fade-up">Let's build something <br>that grows your business.</h2>
-                <p class="text-zinc-400 text-base mb-12 font-body max-w-xl leading-relaxed" data-aos="fade-up" data-aos-delay="100">Our engineering and design teams are ready to turn your complex vision into a seamless digital reality.</p>
-                
-                <div class="flex flex-col sm:flex-row gap-4 w-full justify-center" data-aos="fade-up" data-aos-delay="200">
-                    <a href="{{ url('/contact') }}" id="final-cta-start-project" class="px-6 py-3 rounded-lg bg-white text-black font-semibold text-sm hover:bg-zinc-200 transition-all">
-                        Start Your Project Today <i class="fas fa-rocket ml-2 text-xs"></i>
-                    </a>
-                    <a href="tel:+0123456789" id="final-cta-talk-expert" class="px-6 py-3 rounded-lg border border-zinc-800 text-zinc-300 font-semibold text-sm hover:bg-zinc-950 hover:border-zinc-700 transition-all">
-                        <i class="fas fa-phone-alt mr-2 text-xs"></i> Talk To Expert
-                    </a>
-                </div>
+            <div class="mt-6 flex justify-center">
+                <div class="home-testimonials-pagination !static !w-auto flex items-center gap-1.5"></div>
             </div>
         </div>
     </div>
 </section>
+@endif
 
+<!-- 11. Contact & CTA Section (Working Laravel Form + Real Ahmedabad Details) -->
+<section id="contact" class="bg-surface-secondary py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div class="lg:col-span-5 space-y-5">
+            <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">START A CONVERSATION</span>
+            <h2 class="font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
+                Let&#39;s Talk About Your Project.
+            </h2>
+            <p class="font-body text-body-md text-text-secondary">
+                Share your goals, timeline, or technical questions. Our team in Ahmedabad will respond within one business day with practical next steps.
+            </p>
+            <div class="pt-2 space-y-3 font-body text-body-sm text-text-secondary">
+                <a href="mailto:info@dnrcodex.in" class="flex items-center gap-3 hover:text-on-surface transition-colors">
+                    <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">mail</span>
+                    <span>info@dnrcodex.in</span>
+                </a>
+                <a href="tel:+919737080195" class="flex items-center gap-3 hover:text-on-surface transition-colors">
+                    <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">call</span>
+                    <span>+91 97370 80195</span>
+                </a>
+                <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined text-primary text-[20px] mt-0.5" aria-hidden="true">location_on</span>
+                    <span>Nikol Naroda Road, Ahmedabad, Gujarat, India</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-xl border border-border-subtle bg-surface-card p-8">
+            @if (session('success'))
+                <div class="mb-5 rounded-xl border border-primary/45 bg-primary-tint p-4 space-y-3">
+                    <p class="font-body text-body-sm text-on-primary-tint m-0">{{ session('success') }}</p>
+                    @if (session('whatsapp_url'))
+                        <a href="{{ session('whatsapp_url') }}" target="_blank" rel="noopener"
+                           class="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-2 font-label text-sm font-semibold text-[#04130A] hover:brightness-110 transition">
+                            <i class="fab fa-whatsapp text-base"></i>
+                            <span>Send Instant Copy on WhatsApp</span>
+                        </a>
+                    @endif
+                </div>
+            @endif
+            <form action="{{ route('frontend.enquiries.store') }}" method="POST" class="space-y-4">
+                @csrf
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <input type="text" name="name" required placeholder="Full Name"
+                           class="w-full rounded-lg border border-border-subtle bg-surface px-4 py-3 font-body text-body-md text-on-surface placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                    <input type="email" name="contact_mail" required placeholder="Email Address"
+                           class="w-full rounded-lg border border-border-subtle bg-surface px-4 py-3 font-body text-body-md text-on-surface placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <input type="tel" name="phone" placeholder="Phone Number"
+                           class="w-full rounded-lg border border-border-subtle bg-surface px-4 py-3 font-body text-body-md text-on-surface placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                    <select name="service_needed"
+                            class="w-full rounded-lg border border-border-subtle bg-surface px-4 py-3 font-body text-body-md text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                        @foreach ($services as $srv)
+                            <option value="{{ $srv->service_name }}">{{ $srv->service_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <textarea name="message" rows="4" required placeholder="Tell us about your project, goals, and timeline..."
+                          class="w-full rounded-lg border border-border-subtle bg-surface px-4 py-3 font-body text-body-md text-on-surface placeholder:text-text-secondary focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"></textarea>
+                <button type="submit"
+                        class="inline-flex items-center gap-2 rounded-full bg-primary-action px-7 py-3 font-label text-label-md text-on-primary-action hover:bg-primary hover:text-on-primary transition-colors">
+                    <span>Send Inquiry</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
 @endsection
 
 @push('scripts')
 <script>
-    // Initialize Swiper for Portfolio Showcase (4 Cards per View, Auto-Scroll)
-    const portfolioSwiper = new Swiper(".portfolioSwiper", {
-        slidesPerView: 1,
-        spaceBetween: 20,
-        loop: true,
-        speed: 600,
-        autoplay: {
-            delay: 4000,
-            disableOnInteraction: false,
-            pauseOnMouseEnter: true,
-        },
-        pagination: {
-            el: ".portfolio-pagination",
-            clickable: true,
-        },
-        breakpoints: {
-            640: {
-                slidesPerView: 2,
-                slidesPerGroup: 2,
-                spaceBetween: 20,
-            },
-            1024: {
-                slidesPerView: 3,
-                slidesPerGroup: 3,
+    (function () {
+        if (typeof Swiper === 'undefined') return;
+
+        // 1. Our Services Auto-Slider
+        const srvEl = document.querySelector('.home-services-swiper');
+        if (srvEl) {
+            new Swiper('.home-services-swiper', {
+                slidesPerView: 1,
                 spaceBetween: 24,
-            },
-            1280: {
-                slidesPerView: 4,
-                slidesPerGroup: 4,
+                loop: true,
+                speed: 650,
+                autoplay: {
+                    delay: 3400,
+                    disableOnInteraction: false,
+                    pauseOnMouseEnter: true,
+                },
+                pagination: {
+                    el: '.home-services-pagination',
+                    clickable: true,
+                    dynamicBullets: true,
+                },
+                navigation: {
+                    nextEl: '#home-srv-next',
+                    prevEl: '#home-srv-prev',
+                },
+                breakpoints: {
+                    768: { slidesPerView: 2 },
+                    1024: { slidesPerView: 3 },
+                },
+            });
+        }
+
+        // 2. Client Testimonials Auto-Slider
+        const testEl = document.querySelector('.home-testimonials-swiper');
+        if (testEl) {
+            new Swiper('.home-testimonials-swiper', {
+                slidesPerView: 1,
                 spaceBetween: 24,
-            },
-        },
-    });
+                loop: true,
+                speed: 650,
+                autoplay: {
+                    delay: 3600,
+                    disableOnInteraction: false,
+                    pauseOnMouseEnter: true,
+                },
+                pagination: {
+                    el: '.home-testimonials-pagination',
+                    clickable: true,
+                    dynamicBullets: true,
+                },
+                navigation: {
+                    nextEl: '#home-test-next',
+                    prevEl: '#home-test-prev',
+                },
+                breakpoints: {
+                    768: { slidesPerView: 2 },
+                    1024: { slidesPerView: 3 },
+                },
+            });
+        }
 
-    const pPrevBtn = document.getElementById('portfolio-btn-prev');
-    const pNextBtn = document.getElementById('portfolio-btn-next');
+        // 3. Featured Projects Auto-Slider + Category Filter Tabs
+        const track = document.getElementById('home-projects-track');
+        if (!track) return;
 
-    if (pPrevBtn) {
-        pPrevBtn.onclick = function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            portfolioSwiper.slidePrev();
-        };
-    }
-    if (pNextBtn) {
-        pNextBtn.onclick = function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            portfolioSwiper.slideNext();
-        };
-    }
+        // Snapshot all original slides once so category filtering never loses any project
+        const allSlides = Array.from(track.children).map((el) => el.cloneNode(true));
+        let swiperInstance = null;
 
-    const portfolioSwiperEl = document.querySelector('.portfolioSwiper');
-    if (portfolioSwiperEl) {
-        portfolioSwiperEl.addEventListener('mouseenter', () => {
-            portfolioSwiper.autoplay.stop();
-        });
-        portfolioSwiperEl.addEventListener('mouseleave', () => {
-            portfolioSwiper.autoplay.start();
-        });
-    }
-
-    // Internal Card Image Auto-Slideshow Script (With Hover Pause)
-    function initInternalCardSliders() {
-        const cardContainers = document.querySelectorAll('.card-internal-container');
-        cardContainers.forEach(card => {
-            if (card.dataset.sliderInitialized) return;
-            card.dataset.sliderInitialized = "true";
-
-            const slides = card.querySelectorAll('.internal-slide-img');
-            const dots = card.querySelectorAll('.internal-dot');
-            
-            let isHovered = false;
-            const parentCard = card.closest('.portfolio-card-item') || card;
-            parentCard.addEventListener('mouseenter', () => { isHovered = true; });
-            parentCard.addEventListener('mouseleave', () => { isHovered = false; });
-
-            if (slides.length > 1) {
-                let currentIndex = 0;
-                setInterval(() => {
-                    if (isHovered) return; // Pause internal image slide while card is hovered!
-
-                    // Hide current slide & reset current dot
-                    slides[currentIndex].style.opacity = '0';
-                    slides[currentIndex].style.zIndex = '0';
-                    if (dots[currentIndex]) {
-                        dots[currentIndex].classList.remove('w-5', 'bg-white');
-                        dots[currentIndex].classList.add('w-1.5', 'bg-white/40');
-                    }
-
-                    // Move to next slide
-                    currentIndex = (currentIndex + 1) % slides.length;
-
-                    // Show next slide & highlight next dot
-                    slides[currentIndex].style.opacity = '1';
-                    slides[currentIndex].style.zIndex = '10';
-                    if (dots[currentIndex]) {
-                        dots[currentIndex].classList.remove('w-1.5', 'bg-white/40');
-                        dots[currentIndex].classList.add('w-5', 'bg-white');
-                    }
-                }, 3200);
+        function mountSlider(filter) {
+            if (swiperInstance) {
+                swiperInstance.destroy(true, true);
+                swiperInstance = null;
             }
+
+            track.innerHTML = '';
+            const matching = allSlides.filter((slide) => {
+                const cat = slide.getAttribute('data-project-category');
+                return filter === 'all' || cat === filter;
+            });
+
+            matching.forEach((slide) => track.appendChild(slide.cloneNode(true)));
+
+            swiperInstance = new Swiper('.home-projects-swiper', {
+                slidesPerView: 1,
+                spaceBetween: 24,
+                loop: matching.length > 3,
+                speed: 650,
+                autoplay: matching.length > 1 ? {
+                    delay: 3000,
+                    disableOnInteraction: false,
+                    pauseOnMouseEnter: true,
+                } : false,
+                pagination: {
+                    el: '.home-projects-pagination',
+                    clickable: true,
+                    dynamicBullets: true,
+                },
+                navigation: {
+                    nextEl: '#home-proj-next',
+                    prevEl: '#home-proj-prev',
+                },
+                breakpoints: {
+                    768: { slidesPerView: 2 },
+                    1024: { slidesPerView: 3 },
+                },
+            });
+        }
+
+        // Initial mount with All Projects
+        mountSlider('all');
+
+        // Category Filter Tabs
+        const filterBtns = document.querySelectorAll('.project-filter-btn');
+        filterBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const filter = btn.getAttribute('data-project-filter');
+                filterBtns.forEach((b) => {
+                    b.setAttribute('aria-selected', 'false');
+                    b.classList.remove('border-primary/50', 'bg-primary-tint', 'text-on-primary-tint');
+                    b.classList.add('border-border-subtle', 'bg-surface-card', 'text-text-secondary');
+                });
+                btn.setAttribute('aria-selected', 'true');
+                btn.classList.add('border-primary/50', 'bg-primary-tint', 'text-on-primary-tint');
+                btn.classList.remove('border-border-subtle', 'bg-surface-card', 'text-text-secondary');
+
+                mountSlider(filter);
+            });
         });
-    }
-
-    initInternalCardSliders();
-
-    // Initialize Swiper for Testimonials
-    new Swiper(".testimonialSwiper", {
-        slidesPerView: 1,
-        spaceBetween: 24,
-        loop: true,
-        autoplay: {
-            delay: 5000,
-            disableOnInteraction: false,
-            pauseOnMouseEnter: true,
-        },
-        pagination: {
-            el: ".testimonial-pagination",
-            clickable: true,
-            dynamicBullets: true,
-        },
-        breakpoints: {
-            768: {
-                slidesPerView: 2,
-                spaceBetween: 30,
-            },
-            1280: {
-                slidesPerView: 3,
-                spaceBetween: 30,
-            },
-        },
-    });
-
-    // Number Counter Animation
-    const counters = document.querySelectorAll('.count-up');
-    const observerOptions = {
-        threshold: 0.5, 
-    };
-
-    const counterObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const target = parseInt(entry.target.getAttribute('data-target'));
-                const duration = 2000;
-                const start = 0;
-                const increment = target / (duration / 16);
-                
-                let current = start;
-                const updateCounter = () => {
-                    current += increment;
-                    if (current < target) {
-                        entry.target.innerText = Math.ceil(current) + "+";
-                        requestAnimationFrame(updateCounter);
-                    } else {
-                        entry.target.innerText = target + "+";
-                    }
-                };
-                updateCounter();
-                observer.unobserve(entry.target);
-            }
-        });
-    }, observerOptions);
-
-    counters.forEach(counter => {
-        counterObserver.observe(counter);
-    });
-
-    // Smooth entry GSAP animations
-    gsap.from(".font-serif-display", {
-        duration: 1.2,
-        opacity: 0,
-        y: 20,
-        ease: "power3.out",
-        stagger: 0.2
-    });
+    })();
 </script>
 @endpush

@@ -54,6 +54,20 @@
                             </div>
 
                             <hr class="my-4">
+                            <h5 class="mb-3 text-primary">Company Stats (Homepage CMS)</h5>
+
+                            <div class="col-md-6">
+                                <label for="years_experience" class="form-label">Years of Experience</label>
+                                <input type="text" name="years_experience" id="years_experience" class="form-control" placeholder="e.g. 2.5+" value="{{ $settings['years_experience'] ?? '2.5+' }}">
+                                <small class="text-muted">Shown on the homepage (e.g. 2.5+ Years).</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="projects_completed_override" class="form-label">Completed Projects Override (Optional)</label>
+                                <input type="text" name="projects_completed_override" id="projects_completed_override" class="form-control" placeholder="Leave blank for live auto-count" value="{{ $settings['projects_completed_override'] ?? '' }}">
+                                <small class="text-muted">Leave blank to automatically show the exact count from Completed Projects.</small>
+                            </div>
+
+                            <hr class="my-4">
                             <h5 class="mb-3 text-primary">Social Media Links</h5>
 
                             <div class="col-md-6">

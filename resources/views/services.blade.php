@@ -1,336 +1,193 @@
 @extends('layouts.app')
 
-@section('title', 'Services — DnrCodex')
+@section('title', 'IT, Web, Mobile App & Digital Marketing Services | DnrCodex')
+@section('meta_description', 'Explore 9 core IT services at DnrCodex: Web Development, Flutter Mobile Apps, Digital Marketing & SEO, UI/UX Design, Custom CRM/ERP, E-Commerce, Cloud & AI.')
+@section('meta_keywords', 'web development services Ahmedabad, Flutter app development India, digital marketing SEO services Ahmedabad, UI UX design agency, custom CRM ERP software Gujarat, ecommerce development')
 
 @section('content')
+@php
+    $serviceIcons = [
+        'language',
+        'smartphone',
+        'campaign',
+        'palette',
+        'settings_applications',
+        'shopping_cart',
+        'cloud_done',
+        'auto_awesome',
+        'support_agent',
+    ];
+@endphp
 
-<style>
-    /* ── Hero ── */
-    .services-hero {
-        position: relative;
-        min-height: 300px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        background: transparent;
-    }
-    /* Subtle soft radial glow only — no grid, no graph */
-    .services-hero-glow-right {
-        position: absolute;
-        top: -80px;
-        right: -15%;
-        width: 500px;
-        height: 500px;
-        background: radial-gradient(ellipse, rgba(39,39,42,0.35) 0%, transparent 70%);
-        pointer-events: none;
-    }
-    .services-hero-glow-left {
-        position: absolute;
-        bottom: -80px;
-        left: -10%;
-        width: 400px;
-        height: 400px;
-        background: radial-gradient(ellipse, rgba(24,24,27,0.5) 0%, transparent 70%);
-        pointer-events: none;
-    }
-
-    /* ── Service Cards ── */
-    .service-card {
-        background: rgba(9,9,11,0.7);
-        border: 1px solid rgba(39,39,42,0.8);
-        border-radius: 20px;
-        overflow: hidden;
-        transition: transform 0.35s cubic-bezier(.22,.68,0,1.2),
-                    border-color 0.3s ease,
-                    box-shadow 0.3s ease;
-        display: flex;
-        flex-direction: column;
-        position: relative;
-    }
-    .service-card:hover {
-        transform: translateY(-8px);
-        border-color: rgba(63,63,70,0.9);
-        box-shadow: 0 24px 60px rgba(0,0,0,0.5);
-    }
-    .service-card-img {
-        width: 100%;
-        height: 215px;
-        object-fit: cover;
-        display: block;
-    }
-    .service-card-body {
-        padding: 1.75rem;
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-    }
-    .service-card-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 10px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-        color: #71717a;
-        background: rgba(39,39,42,0.5);
-        border: 1px solid rgba(63,63,70,0.4);
-        padding: 4px 12px;
-        border-radius: 9999px;
-        margin-bottom: 1rem;
-        width: fit-content;
-    }
-    .service-card-title {
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: #ffffff;
-        margin-bottom: 0.65rem;
-        line-height: 1.3;
-        font-family: 'Cormorant Garamond', serif;
-    }
-    .service-card-desc {
-        font-size: 0.82rem;
-        color: #52525b;
-        line-height: 1.65;
-        flex: 1;
-        margin-bottom: 1.5rem;
-    }
-    .service-card-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: #a1a1aa;
-        background: transparent;
-        border: 1px solid rgba(63,63,70,0.6);
-        padding: 9px 18px;
-        border-radius: 9999px;
-        text-decoration: none;
-        transition: all 0.2s ease;
-        width: fit-content;
-    }
-    .service-card-link:hover {
-        background: rgba(255,255,255,0.05);
-        border-color: rgba(161,161,170,0.4);
-        color: #fff;
-        gap: 12px;
-        text-decoration: none;
-    }
-
-    /* ── Stats ── */
-    .stat-pill {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        padding: 20px 32px;
-        background: rgba(9,9,11,0.5);
-        border: 1px solid rgba(39,39,42,0.7);
-        border-radius: 14px;
-        flex: 1;
-        min-width: 130px;
-    }
-    .stat-pill .number {
-        font-size: 1.9rem;
-        font-weight: 800;
-        color: #fff;
-        line-height: 1;
-        font-family: 'Outfit', sans-serif;
-    }
-    .stat-pill .label {
-        font-size: 10px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-        color: #52525b;
-    }
-
-    /* ── CTA Banner ── */
-    .services-cta {
-        background: rgba(9,9,11,0.5);
-        border: 1px solid rgba(39,39,42,0.7);
-        border-radius: 24px;
-    }
-
-    /* ── Breadcrumb ── */
-    .hero-breadcrumb a { color: #52525b; text-decoration: none; font-weight: 600; }
-    .hero-breadcrumb a:hover { color: #a1a1aa; }
-    .hero-breadcrumb span { color: #3f3f46; margin: 0 10px; }
-    .hero-breadcrumb .current { color: #71717a; }
-
-    /* ── Section divider ── */
-    .section-divider { border-color: rgba(39,39,42,0.5); }
-</style>
-
-{{-- ═══════════════════════════════════════
-     HERO BANNER — matches home page style
-═══════════════════════════════════════ --}}
-<section class="services-hero">
-    <div class="services-hero-glow-right"></div>
-    <div class="services-hero-glow-left"></div>
-
-    <div class="text-center relative px-4" style="z-index:10; padding-top:2rem; padding-bottom:3rem;">
-        <!-- Availability badge — same as home page badge style -->
-        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-4"
-             style="border:1px solid rgba(63,63,70,0.6); border-radius:9999px; background:rgba(9,9,11,0.4); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.2em; color:#71717a;">
-            <span style="width:6px;height:6px;border-radius:50%;background:#52525b;display:inline-block;"></span>
-            What We Offer
+<!-- 1. Hero Section -->
+<section class="border-b border-border-subtle bg-surface py-16 lg:py-24">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 space-y-5">
+            <nav class="flex items-center gap-2 font-mono text-mono-sm text-text-secondary" aria-label="Breadcrumb">
+                <a href="{{ url('/') }}" class="hover:text-on-surface transition-colors">Home</a>
+                <span>/</span>
+                <span class="text-primary">Services</span>
+            </nav>
+            <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block border-l-2 border-primary pl-3">
+                WHAT WE DO
+            </span>
+            <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface">
+                Complete IT, Software &amp; Digital Marketing Services.
+            </h1>
+            <p class="font-body text-body-lg text-text-secondary max-w-2xl">
+                From high-converting websites and cross-platform Flutter apps to custom CRM/ERP software, cloud infrastructure, and SEO — everything your business needs to scale online.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+                <a href="{{ url('/contact') }}"
+                   class="inline-flex items-center gap-2 rounded-full bg-primary-action px-7 py-3 font-label text-label-md text-on-primary-action hover:bg-primary hover:text-on-primary transition-colors">
+                    <span>Request a Proposal</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+                <a href="{{ route('projects.index') }}"
+                   class="inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface-card px-7 py-3 font-label text-label-md text-on-surface hover:border-primary/60 transition-colors">
+                    <span>See Our Portfolio</span>
+                </a>
+            </div>
         </div>
-
-        <h1 style="font-size: clamp(2.8rem, 6vw, 4.8rem); font-weight: 600; color: #fff; line-height: 1.05; font-family: 'Cormorant Garamond', serif; margin-bottom: 1.25rem; letter-spacing: -0.01em;">
-            Services Built For<br>
-            <span style="color: #71717a; font-weight: 400; font-style: italic;">Modern Businesses</span>
-        </h1>
-
-        <p style="font-size: 1rem; color: #52525b; max-width: 500px; margin: 0 auto 2.5rem; line-height: 1.7;">
-            From web apps to cloud infrastructure — we engineer end-to-end digital solutions tailored to your goals.
-        </p>
-
-        <!-- Breadcrumb -->
-        <div class="hero-breadcrumb" style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;">
-            <a href="{{ url('/') }}">Home</a>
-            <span>/</span>
-            <span class="current">Services</span>
-        </div>
-    </div>
-</section>
-
-{{-- ═══════════════════════════════════════
-     STATS ROW
-═══════════════════════════════════════ --}}
-<section style="background:#09090b; padding:2.5rem 0; border-top:1px solid rgba(39,39,42,0.5);">
-    <div style="max-width:860px; margin:0 auto; padding:0 1.5rem;">
-        <div class="d-flex flex-wrap justify-content-center gap-3">
-            <div class="stat-pill">
-                <span class="number">150+</span>
-                <span class="label">Projects Delivered</span>
-            </div>
-            <div class="stat-pill">
-                <span class="number">98%</span>
-                <span class="label">Client Retention</span>
-            </div>
-            <div class="stat-pill">
-                <span class="number">6+</span>
-                <span class="label">Years Experience</span>
-            </div>
-            <div class="stat-pill">
-                <span class="number">24/7</span>
-                <span class="label">Expert Support</span>
+        <div class="lg:col-span-5">
+            <div class="overflow-hidden rounded-2xl border border-border-subtle bg-surface-card p-3">
+                <img src="{{ asset('images/hero-workstation.jpg') }}"
+                     alt="DnrCodex IT services"
+                     class="h-[300px] sm:h-[340px] w-full rounded-xl object-cover">
             </div>
         </div>
     </div>
 </section>
 
-{{-- ═══════════════════════════════════════
-     SERVICES GRID
-═══════════════════════════════════════ --}}
-<section style="background:#09090b; padding:5rem 0; border-top:1px solid rgba(39,39,42,0.5);">
-    <div style="max-width:1200px; margin:0 auto; padding:0 1.5rem;">
+<!-- 2. Services Marquee -->
+<section aria-label="Services list marquee" class="marquee-wrapper border-b border-border-subtle bg-surface-secondary py-6 overflow-hidden">
+    <div class="relative overflow-hidden">
+        <div class="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-surface-secondary to-transparent" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-surface-secondary to-transparent" aria-hidden="true"></div>
+        <div class="marquee-track-rtl items-center">
+            @for ($copy = 0; $copy < 2; $copy++)
+                <div class="flex items-center gap-8 pr-8 shrink-0" @if($copy === 1) aria-hidden="true" @endif>
+                    @foreach ($services as $idx => $srv)
+                        <span class="font-headline text-headline-sm uppercase tracking-wider {{ $idx % 2 === 1 ? 'text-outline-white' : 'text-on-surface' }} whitespace-nowrap">{{ strtoupper($srv->service_name) }}</span>
+                        <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"></path>
+                        </svg>
+                    @endforeach
+                </div>
+            @endfor
+        </div>
+    </div>
+</section>
 
-        <!-- Section heading -->
-        <div class="text-center mb-5">
-            <span style="display:inline-block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.2em; color:#52525b; margin-bottom:1rem;">Our Services</span>
-            <h2 style="font-size:clamp(2rem,4vw,3rem); font-weight:600; color:#fff; font-family:'Cormorant Garamond',serif; line-height:1.1; margin-bottom:0.85rem; letter-spacing:-0.01em;">
-                Everything You Need,<br>
-                <span style="color:#71717a; font-style:italic; font-weight:400;">Under One Roof</span>
+<!-- 3. All 9 Real Services 3x3 Grid (With Sub-services Bullets) -->
+<section class="border-b border-border-subtle bg-surface py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="mb-12 max-w-2xl">
+            <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">SERVICE CATALOG</span>
+            <h2 class="mt-2 font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
+                All {{ count($services) }} Core Services
             </h2>
-            <p style="color:#52525b; font-size:0.85rem; max-width:440px; margin:0 auto; line-height:1.7;">
-                Explore our full suite of engineering services — each crafted with precision, speed, and scalability in mind.
+            <p class="mt-2 font-body text-body-md text-text-secondary">
+                Click any service to explore dedicated deliverables, sub-services, and implementation details.
             </p>
         </div>
 
-        <!-- Cards Grid -->
-        <div class="row g-4 mt-2">
-            @forelse($services as $service)
-            @php
-                // Pool of default images to rotate through by service id so no two cards look the same
-                $defaults = [
-                    asset('images/services/default.jpg'),
-                    asset('images/services/default2.jpg'),
-                    asset('images/services/default3.jpg'),
-                ];
-
-                $name = strtolower($service->service_name ?? '');
-                if (str_contains($name, 'web') || str_contains($name, 'website') || str_contains($name, 'html') || str_contains($name, 'static') || str_contains($name, 'laravel') || str_contains($name, 'php') || str_contains($name, 'frontend') || str_contains($name, 'backend')) {
-                    $themeImg = asset('images/services/web_dev.jpg');
-                } elseif (str_contains($name, 'mobile') || str_contains($name, 'app') || str_contains($name, 'android') || str_contains($name, 'ios') || str_contains($name, 'flutter') || str_contains($name, 'react native')) {
-                    $themeImg = asset('images/services/mobile_app.jpg');
-                } elseif (str_contains($name, 'ui') || str_contains($name, 'ux') || str_contains($name, 'design') || str_contains($name, 'figma') || str_contains($name, 'graphic') || str_contains($name, 'branding')) {
-                    $themeImg = asset('images/services/ui_design.jpg');
-                } elseif (str_contains($name, 'cloud') || str_contains($name, 'devops') || str_contains($name, 'aws') || str_contains($name, 'docker') || str_contains($name, 'server') || str_contains($name, 'hosting')) {
-                    $themeImg = asset('images/services/cloud_devops.jpg');
-                } elseif (str_contains($name, 'marketing') || str_contains($name, 'seo') || str_contains($name, 'social') || str_contains($name, 'ads') || str_contains($name, 'digital')) {
-                    $themeImg = asset('images/services/digital_marketing.jpg');
-                } elseif (str_contains($name, 'ecommerce') || str_contains($name, 'e-commerce') || str_contains($name, 'shop') || str_contains($name, 'store') || str_contains($name, 'woocommerce') || str_contains($name, 'shopify')) {
-                    $themeImg = asset('images/services/ecommerce.jpg');
-                } else {
-                    // Rotate among 3 different defaults by service id so no two cards show the same image
-                    $themeImg = $defaults[$service->id % 3];
-                }
-            @endphp
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="service-card h-100">
-                    <img src="{{ $themeImg }}"
-                         alt="{{ $service->service_name }}"
-                         class="service-card-img">
-                    <div class="service-card-body">
-                        <div class="service-card-badge">
-                            <span style="width:5px;height:5px;border-radius:50%;background:#3f3f46;display:inline-block;"></span>
-                            Service
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach ($services as $idx => $service)
+                @php
+                    $subs = \App\Models\Subservice::where('service_id', $service->id)->where('status', '1')->limit(4)->get();
+                @endphp
+                <article class="group rounded-xl border border-border-subtle bg-surface-card p-6 hover:border-primary/45 hover:bg-surface-elevated transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="mb-5 flex items-center justify-between">
+                            <div class="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-primary-tint text-primary border border-primary/20">
+                                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">
+                                    {{ $serviceIcons[$idx % count($serviceIcons)] }}
+                                </span>
+                            </div>
+                            <span class="font-mono text-mono-sm text-text-secondary">0{{ $idx + 1 }}</span>
                         </div>
-                        <h3 class="service-card-title">{{ $service->service_name }}</h3>
-                        <p class="service-card-desc">{{ Str::limit($service->description, 240) }}</p>
-                        <a href="{{ route('servicesFront.show', $service->id) }}" class="service-card-link">
-                            Explore Service
-                            <i class="fas fa-arrow-right" style="font-size:9px;"></i>
+
+                        <h3 class="font-title text-title-md text-on-surface mb-2">
+                            {{ $service->service_name }}
+                        </h3>
+                        <p class="font-body text-body-sm text-text-secondary mb-5">
+                            {{ \Illuminate\Support\Str::limit(strip_tags($service->description), 135) }}
+                        </p>
+
+                        @if ($subs->count() > 0)
+                            <ul class="space-y-2 mb-6">
+                                @foreach ($subs as $sub)
+                                    <li class="flex items-center gap-2 font-body text-body-sm text-text-secondary">
+                                        <span class="material-symbols-outlined text-primary text-[16px]" aria-hidden="true">check_circle</span>
+                                        <a href="{{ route('SubServicesFront.show', $sub->slug ?: $sub->id) }}" class="hover:text-on-surface transition-colors truncate">
+                                            {{ $sub->subservice_name }}
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
+
+                    <div class="pt-4 border-t border-border-subtle">
+                        <a href="{{ route('servicesFront.show', $service->slug ?: $service->id) }}"
+                           class="inline-flex items-center gap-1.5 font-label text-label-md text-primary group-hover:text-on-surface transition-colors">
+                            <span>Explore Service</span>
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
                         </a>
                     </div>
-                </div>
-            </div>
-            @empty
-            <div class="col-12 text-center py-5" style="color:#3f3f46;">
-                <i class="fas fa-layer-group" style="font-size:3rem;margin-bottom:1rem;display:block;"></i>
-                <p style="font-size:0.9rem;">No services available at the moment.</p>
-            </div>
-            @endforelse
+                </article>
+            @endforeach
         </div>
     </div>
 </section>
 
-{{-- ═══════════════════════════════════════
-     CTA BANNER
-═══════════════════════════════════════ --}}
-<section style="background:#09090b; padding:2rem 0 6rem; border-top:1px solid rgba(39,39,42,0.5);">
-    <div style="max-width:1200px; margin:0 auto; padding:0 1.5rem;">
-        <div class="services-cta text-center" style="padding:4rem 2rem;">
-            <span style="display:inline-block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.2em; color:#52525b; margin-bottom:1.25rem;">Ready to Start?</span>
-            <h2 style="font-size:clamp(1.8rem,3.5vw,2.8rem); font-weight:600; color:#fff; font-family:'Cormorant Garamond',serif; margin-bottom:1rem; line-height:1.1; letter-spacing:-0.01em;">
-                Let's Build Something<br>
-                <span style="color:#71717a; font-style:italic; font-weight:400;">Extraordinary Together</span>
+<!-- 4. 6-Step Engineering Process -->
+<section class="border-b border-border-subtle bg-surface-secondary py-20">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="mb-12 max-w-2xl">
+            <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">DELIVERY METHODOLOGY</span>
+            <h2 class="mt-2 font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
+                How We Take Your Project From Idea to Production
             </h2>
-            <p style="color:#52525b; font-size:0.88rem; max-width:420px; margin:0 auto 2rem; line-height:1.7;">
-                Have a project in mind? Our team is ready to turn your ideas into powerful, scalable digital solutions.
-            </p>
-            <div class="d-flex flex-wrap justify-content-center gap-3">
-                <a href="{{ url('/contact') }}"
-                   style="display:inline-flex;align-items:center;gap:8px;padding:11px 26px;background:#fff;color:#000;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;border-radius:9999px;text-decoration:none;transition:background 0.2s;"
-                   onmouseover="this.style.background='#e4e4e7'"
-                   onmouseout="this.style.background='#fff'">
-                    Get In Touch <i class="fas fa-arrow-right" style="font-size:9px;"></i>
-                </a>
-                <a href="{{ url('/projects') }}"
-                   style="display:inline-flex;align-items:center;gap:8px;padding:11px 26px;background:transparent;color:#e4e4e7;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;border-radius:9999px;text-decoration:none;border:1px solid rgba(161,161,170,0.6);transition:all 0.2s;"
-                   onmouseover="this.style.borderColor='#ffffff';this.style.color='#fff'"
-                   onmouseout="this.style.borderColor='rgba(161,161,170,0.6)';this.style.color='#e4e4e7'">
-                    View Our Work
-                </a>
-            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach ([
+                ['01', 'Requirement Discovery', 'Deep-dive into your goals, target audience, workflows, and competitive positioning.'],
+                ['02', 'UX & Technical Blueprint', 'Interactive wireframes, database schema, API contracts, and milestone schedule.'],
+                ['03', 'UI Design System', 'Brand-consistent dark/light design tokens, responsive layouts, and component kits.'],
+                ['04', 'Full-Stack Development', 'Clean, modular code in Laravel, React, Python Django, Node.js, or Flutter.'],
+                ['05', 'QA & Performance Audit', 'Cross-device testing, security checks, Core Web Vitals optimization, and staging sign-off.'],
+                ['06', 'Deployment & Growth', 'Zero-downtime production launch, SEO indexing, analytics, and ongoing support.'],
+            ] as $step)
+                <div class="rounded-xl border border-border-subtle bg-surface-card p-6 space-y-2.5">
+                    <span class="font-mono text-mono-sm text-primary">STEP {{ $step[0] }}</span>
+                    <h3 class="font-title text-title-md text-on-surface">{{ $step[1] }}</h3>
+                    <p class="font-body text-body-sm text-text-secondary">{{ $step[2] }}</p>
+                </div>
+            @endforeach
         </div>
     </div>
 </section>
 
+<!-- 5. Final CTA -->
+<section class="bg-surface py-20">
+    <div class="mx-auto max-w-4xl px-6 lg:px-8 text-center space-y-6">
+        <span class="font-mono text-mono-sm uppercase tracking-wider text-primary block">NEED A CUSTOM SOLUTION?</span>
+        <h2 class="font-headline text-headline-md-mobile md:text-headline-lg text-on-surface">
+            Let&#39;s Scope Your Project Together.
+        </h2>
+        <p class="font-body text-body-lg text-text-secondary">
+            Tell us what you&#39;re building and we&#39;ll send back a clear technical plan, timeline, and estimate.
+        </p>
+        <div class="pt-2">
+            <a href="{{ url('/contact') }}"
+               class="inline-flex items-center gap-2 rounded-full bg-primary-action px-8 py-3.5 font-label text-label-md text-on-primary-action hover:bg-primary hover:text-on-primary transition-colors">
+                <span>Get a Free Consultation</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+        </div>
+    </div>
+</section>
 @endsection

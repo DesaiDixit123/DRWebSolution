@@ -6,6 +6,410 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Typography */
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --font-headline: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --font-title: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-label: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* DnrCodex Logo-Matched Midnight Navy & Pure Azure Palette (#009CFC / #0084F0 / #0060D8 / #001884) */
+    --color-surface: #040914;
+    --color-surface-secondary: #071022;
+    --color-surface-card: #0A162C;
+    --color-surface-elevated: #0F203E;
+    --color-primary: #00A8FF;
+    --color-on-primary: #030A16;
+    --color-primary-action: #0084F0;
+    --color-on-primary-action: #FFFFFF;
+    --color-primary-tint: #072448;
+    --color-on-primary-tint: #38C6FF;
+    --color-on-surface: #FFFFFF;
+    --color-text-secondary: #94A3B8;
+    --color-border-subtle: #152847;
+    --color-border-strong: #214070;
+}
+
+:root {
+    --bg-primary: #040914;
+    --bg-elevated: #071022;
+    --bg-card: #0A162C;
+    --bg-card-hover: #0F203E;
+    --ink-primary: #FFFFFF;
+    --ink-secondary: #CBD5E1;
+    --ink-muted: #94A3B8;
+    --brand-sky: #00A8FF;
+    --brand-blue: #0084F0;
+    --brand-deep: #0054CC;
+    --border-hairline: #152847;
+    --border-strong: #214070;
+}
+
+html {
+    scroll-behavior: smooth;
+    background-color: #040914;
+}
+
+body {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background-color: #040914;
+    color: #FFFFFF;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Logo-Matched Deep Navy Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #040914;
+}
+::-webkit-scrollbar-thumb {
+    background: #152847;
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #0084F0;
+}
+
+/* Material Symbols */
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    line-height: 1;
+}
+
+/* Stitch Concept 5 Typography Scale Helpers */
+.font-display,
+.font-heading,
+.font-headline {
+    font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.025em;
+}
+
+.text-display-lg { font-size: 3.5rem; line-height: 1.08; letter-spacing: -0.03em; font-weight: 800; }
+.text-display-lg-mobile { font-size: 2.35rem; line-height: 1.12; letter-spacing: -0.025em; font-weight: 800; }
+.text-headline-lg { font-size: 2.75rem; line-height: 1.12; letter-spacing: -0.025em; font-weight: 700; }
+.text-headline-lg-mobile { font-size: 2rem; line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; }
+.text-headline-md { font-size: 2.25rem; line-height: 1.18; letter-spacing: -0.02em; font-weight: 700; }
+.text-headline-md-mobile { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; }
+.text-headline-sm { font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.015em; font-weight: 700; }
+.text-title-md { font-size: 1.125rem; line-height: 1.35; letter-spacing: -0.01em; font-weight: 600; }
+.text-title-sm { font-size: 1rem; line-height: 1.4; font-weight: 600; }
+.text-body-lg { font-size: 1.0625rem; line-height: 1.65; }
+.text-body-md { font-size: 0.9375rem; line-height: 1.65; }
+.text-body-sm { font-size: 0.875rem; line-height: 1.6; }
+.text-label-md { font-size: 0.875rem; line-height: 1.25; font-weight: 600; }
+.text-mono-sm { font-size: 0.75rem; line-height: 1.4; font-weight: 500; }
+
+/* Stitch Concept 5 Marquee Animations */
+@keyframes marqueeRTL {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+@keyframes marqueeLTR {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0); }
+}
+
+.marquee-track-rtl {
+    display: flex;
+    width: max-content;
+    animation: marqueeRTL 38s linear infinite;
+    will-change: transform;
+}
+
+.marquee-track-ltr {
+    display: flex;
+    width: max-content;
+    animation: marqueeLTR 42s linear infinite;
+    will-change: transform;
+}
+
+.marquee-wrapper:hover .marquee-track-rtl,
+.marquee-wrapper:hover .marquee-track-ltr,
+.marquee-paused .marquee-track-rtl,
+.marquee-paused .marquee-track-ltr {
+    animation-play-state: paused !important;
+}
+
+.text-outline-white {
+    color: transparent;
+    -webkit-text-stroke: 1.25px rgba(255, 255, 255, 0.72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marquee-track-rtl,
+    .marquee-track-ltr {
+        animation: none !important;
+        transform: none !important;
+    }
+}
+
+/* Native Details Accordion Marker Cleanup */
+details summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Backward-Compatible Studio Helpers (Synced to DnrCodex Logo Midnight Navy & Pure Azure) */
+.studio-eyebrow {
+    display: inline-block;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #00A8FF;
+    margin-bottom: 0.85rem;
+}
+
+.studio-card {
+    background: #0A162C;
+    border: 1px solid #152847;
+    border-radius: 12px;
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.studio-card:hover {
+    transform: translateY(-2px);
+    background: #0F203E;
+    border-color: rgba(0, 168, 255, 0.5);
+}
+
+.studio-card-flat {
+    background: #0A162C;
+    border: 1px solid #152847;
+    border-radius: 12px;
+}
+
+.studio-surface-alt {
+    background-color: #071022;
+}
+
+.studio-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    background: #072448;
+    border: 1px solid rgba(0, 168, 255, 0.28);
+    color: #38C6FF;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Primary Action Button — Exact Logo Azure Gradient (#009CFC -> #0060D8) */
+.bg-primary-action {
+    background-image: linear-gradient(135deg, #009CFC 0%, #0060D8 100%);
+    box-shadow: 0 4px 16px -4px rgba(0, 132, 240, 0.45);
+}
+
+.bg-primary-action:hover {
+    background-image: linear-gradient(135deg, #00B4FF 0%, #0078F0 100%);
+    box-shadow: 0 6px 20px -4px rgba(0, 168, 255, 0.55);
+    color: #FFFFFF !important;
+}
+
+.studio-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #009CFC 0%, #0060D8 100%);
+    color: #FFFFFF !important;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-decoration: none !important;
+    border: 1px solid rgba(0, 168, 255, 0.35);
+    box-shadow: 0 4px 16px -4px rgba(0, 132, 240, 0.45);
+    cursor: pointer;
+    transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.studio-btn-primary:hover {
+    background: linear-gradient(135deg, #00B4FF 0%, #0078F0 100%);
+    box-shadow: 0 6px 20px -4px rgba(0, 168, 255, 0.55);
+    color: #FFFFFF !important;
+}
+
+.studio-btn-blue {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #009CFC 0%, #0060D8 100%);
+    color: #FFFFFF !important;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-decoration: none !important;
+    border: 1px solid rgba(0, 168, 255, 0.35);
+    cursor: pointer;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.studio-btn-blue:hover {
+    background: linear-gradient(135deg, #00B4FF 0%, #0078F0 100%);
+    color: #FFFFFF !important;
+}
+
+.studio-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 9999px;
+    background: #0A162C;
+    color: #FFFFFF !important;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-decoration: none !important;
+    border: 1px solid #214070;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.studio-btn-outline:hover {
+    border-color: #00A8FF;
+    background: #0F203E;
+    color: #FFFFFF !important;
+}
+
+.studio-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #E2E8F0;
+    margin-bottom: 0.45rem;
+}
+
+.studio-input {
+    width: 100%;
+    background-color: #040914 !important;
+    background-image: none !important;
+    background-repeat: no-repeat !important;
+    border: 1px solid #152847 !important;
+    border-radius: 8px !important;
+    padding: 0.7rem 0.95rem !important;
+    font-size: 0.925rem !important;
+    color: #FFFFFF !important;
+    font-family: 'Inter', sans-serif !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.studio-input::placeholder {
+    color: #64748B !important;
+}
+
+.studio-input:focus {
+    outline: none !important;
+    border-color: #00A8FF !important;
+    box-shadow: 0 0 0 2px rgba(0, 168, 255, 0.24) !important;
+}
+
+.studio-page-header {
+    background: #040914;
+    border-bottom: 1px solid #152847;
+    padding: 4.25rem 0 3.5rem;
+}
+
+.studio-breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: #94A3B8;
+    margin-bottom: 1.25rem;
+}
+
+.studio-breadcrumb a {
+    color: #94A3B8;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.studio-breadcrumb a:hover {
+    color: #00A8FF;
+}
+
+.studio-nav-link {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #94A3B8;
+    text-decoration: none !important;
+    padding: 0.45rem 0;
+    transition: color 0.15s ease;
+    position: relative;
+}
+
+.studio-nav-link:hover,
+.studio-nav-link.is-active {
+    color: #FFFFFF;
+}
+
+.studio-nav-link.is-active {
+    font-weight: 600;
+}
+
+.studio-nav-link.is-active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #00D8FF 0%, #0084F0 100%);
+}
+
+.studio-filter-btn {
+    padding: 0.45rem 1rem;
+    border-radius: 9999px;
+    border: 1px solid #152847;
+    background: #0A162C;
+    color: #94A3B8;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.studio-filter-btn:hover {
+    border-color: #214070;
+    color: #FFFFFF;
+}
+
+.studio-filter-btn.active {
+    background: #072448;
+    border-color: rgba(0, 168, 255, 0.5);
+    color: #38C6FF;
+}
+
+.swiper-pagination-bullet {
+    width: 8px !important;
+    height: 8px !important;
+    background: #214070 !important;
+    opacity: 1 !important;
+    transition: all 0.25s ease !important;
+}
+
+.swiper-pagination-bullet-active {
+    width: 24px !important;
+    border-radius: 4px !important;
+    background: #00A8FF !important;
 }

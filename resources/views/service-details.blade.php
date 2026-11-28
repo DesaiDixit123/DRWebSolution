@@ -1,6 +1,27 @@
 @extends('layouts.landing')
 
-@section('title', $service->service_name . ' — DnrCodex')
+@section('title', ($service->seo_title ?: $service->service_name . ' — DnrCodex Ahmedabad'))
+@section('meta_description', ($service->seo_description ?: \Illuminate\Support\Str::limit(strip_tags($service->description), 155)))
+@section('meta_keywords', $service->service_name . ', ' . $service->service_name . ' Ahmedabad, ' . $service->service_name . ' India, DnrCodex IT services')
+
+@push('schema')
+@php
+    $serviceSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Service',
+        'name' => $service->service_name,
+        'description' => strip_tags($service->description ?? ''),
+        'provider' => [
+            '@type' => 'ProfessionalService',
+            'name' => 'DnrCodex',
+            'url' => url('/'),
+        ],
+        'areaServed' => ['Ahmedabad', 'Gujarat', 'India', 'Worldwide'],
+        'url' => route('servicesFront.show', $service->slug ?: $service->id),
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($serviceSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
 
@@ -29,197 +50,102 @@
     }
 
     $subCount = $service->subservices ? $service->subservices->count() : 0;
-    // 2x2 grid for 2 or 4 modules for perfect 2-row symmetry
     $subGridClass = ($subCount % 2 == 0 && $subCount <= 4)
         ? 'grid-cols-1 md:grid-cols-2 max-w-5xl mx-auto'
         : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
 @endphp
 
-<style>
-    .service-hero-glow {
-        position: absolute;
-        top: -80px;
-        left: -10%;
-        width: 500px;
-        height: 500px;
-        background: radial-gradient(ellipse, rgba(63,63,70,0.2) 0%, transparent 70%);
-        pointer-events: none;
-    }
-
-    .service-details-flex {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: flex-start !important;
-        gap: 44px !important;
-        margin-bottom: 50px !important;
-    }
-
-    @media (max-width: 991px) {
-        .service-details-flex {
-            flex-direction: column !important;
-        }
-        .service-img-box {
-            width: 100% !important;
-            min-width: 100% !important;
-            max-width: 100% !important;
-        }
-    }
-</style>
-
-<!-- 1. SERVICE HERO -->
-<section class="relative bg-transparent overflow-hidden" style="padding-top: 180px; padding-bottom: 70px;">
-    <div class="service-hero-glow"></div>
-    <div class="container mx-auto px-4 relative z-10">
-        
-        <!-- Breadcrumb -->
-        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-zinc-500 mb-8 font-heading">
-            <a href="{{ url('/') }}" class="hover:text-zinc-300 transition-colors text-decoration-none text-zinc-500">Home</a>
+<section class="studio-page-header">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+        <div class="studio-breadcrumb">
+            <a href="{{ url('/') }}">Home</a>
             <span>/</span>
-            <a href="{{ url('/services') }}" class="hover:text-zinc-300 transition-colors text-decoration-none text-zinc-500">Services</a>
+            <a href="{{ url('/services') }}">Services</a>
             <span>/</span>
-            <span class="text-zinc-300">{{ $service->service_name }}</span>
+            <span class="text-white">{{ $service->service_name }}</span>
         </div>
 
-        <!-- Side-by-Side Flex Layout -->
-        <div class="service-details-flex">
-            
-            <!-- LEFT SIDE: Larger Image Box (480px width, 320px height) -->
-            <div class="service-img-box" style="width: 480px !important; min-width: 480px !important; max-width: 480px !important; flex-shrink: 0 !important;" data-aos="fade-right">
-                <div class="relative rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl group" style="height: 320px; width: 100%;">
-                    <img src="{{ $serviceImg }}" alt="{{ $service->service_name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" style="height: 320px; width: 100%; object-fit: cover;">
-                    <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent"></div>
-                    
-                    <!-- Floating Badge on Image -->
-                    <div class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-950/90 border border-zinc-800 text-xs font-bold text-white font-heading backdrop-blur-md">
-                        <i class="fas fa-shield-alt text-white text-xs"></i> 99.9% Production SLA
-                    </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-5">
+                <div class="rounded-xl overflow-hidden border border-sky-400/25 bg-[#0A162C]">
+                    <img src="{{ $serviceImg }}" alt="{{ $service->service_name }}" class="w-full h-72 sm:h-80 object-cover block">
                 </div>
             </div>
 
-            <!-- RIGHT SIDE: Details (Reduced Badge, Increased Title Size) -->
-            <div style="flex: 1 !important; min-width: 0 !important;" data-aos="fade-left">
-                
-                <!-- Compact Top Pill Badge with comfortable padding -->
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-zinc-800 bg-zinc-950/80 text-zinc-400 font-bold text-[9px] uppercase tracking-[0.2em] mb-4 font-heading">
-                    <span class="w-1.5 h-1.5 rounded-full bg-white inline-block"></span>
-                    Enterprise Solution
-                </div>
-
-                <!-- Increased Title Font Size (Web Development) -->
-                <h1 class="text-3xl md:text-5xl lg:text-6xl font-medium text-white mb-4 font-serif-display leading-tight tracking-tight">
+            <div class="lg:col-span-7">
+                <span class="studio-eyebrow">Enterprise Capability</span>
+                <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight mb-4">
                     {{ $service->service_name }}
                 </h1>
-
-                <!-- Description paragraph -->
-                <p class="text-zinc-300 text-xs md:text-sm leading-relaxed mb-5 font-body">
+                <p class="text-zinc-400 text-base leading-relaxed mb-6">
                     {{ $service->description }}
                 </p>
 
-                <!-- Core Technologies Badges with comfortable padding -->
-                <div class="mb-6">
-                    <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-2.5 block font-heading">Technologies &amp; Standards</span>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="px-3.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[10px] font-semibold text-zinc-300 font-heading">Laravel 11</span>
-                        <span class="px-3.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[10px] font-semibold text-zinc-300 font-heading">React / Next.js</span>
-                        <span class="px-3.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[10px] font-semibold text-zinc-300 font-heading">Docker &amp; AWS</span>
-                        <span class="px-3.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[10px] font-semibold text-zinc-300 font-heading">PostgreSQL</span>
-                        <span class="px-3.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[10px] font-semibold text-zinc-300 font-heading">REST &amp; GraphQL</span>
-                        <span class="px-3.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[10px] font-semibold text-zinc-300 font-heading">SOC2 / ISO Security</span>
-                    </div>
+                <div class="flex flex-wrap gap-2 mb-7">
+                    @foreach(['Laravel 12', 'React / Next.js', 'Docker & AWS', 'PostgreSQL', 'REST & GraphQL', 'Security Audited'] as $tech)
+                        <span class="studio-tag">{{ $tech }}</span>
+                    @endforeach
                 </div>
 
-                <!-- CTAs -->
-                <div class="flex flex-wrap items-center gap-3">
-                    <a href="{{ url('/contact') }}" class="px-5 py-2.5 rounded-xl bg-white text-black font-extrabold text-[11px] uppercase tracking-wider hover:bg-zinc-200 transition-all text-decoration-none shadow-lg">
-                        Request Proposal <i class="fas fa-arrow-right ml-2 text-[9px]"></i>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{{ url('/contact') }}" class="studio-btn-primary">
+                        <span>Request Proposal</span>
+                        <i class="fas fa-arrow-right text-xs"></i>
                     </a>
-                    <a href="{{ url('/services') }}" class="px-5 py-2.5 rounded-xl border border-zinc-800 text-zinc-400 font-bold text-[11px] uppercase tracking-wider hover:text-white hover:border-zinc-700 transition-all text-decoration-none">
-                        <i class="fas fa-arrow-left mr-2 text-[9px]"></i> All Services
+                    <a href="{{ url('/services') }}" class="studio-btn-outline">
+                        <i class="fas fa-arrow-left text-xs"></i>
+                        <span>All Services</span>
                     </a>
                 </div>
             </div>
-
         </div>
-
-        <!-- SEPARATE SPECIFICATIONS SECTION -->
-        <div class="pro-card p-6 rounded-2xl" data-aos="fade-up">
-            <div class="flex items-center justify-between mb-4 pb-3 border-b border-zinc-900">
-                <div>
-                    <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500 font-heading block mb-1">ENGINEERING STANDARDS</span>
-                    <h3 class="text-lg font-serif-display font-medium text-white m-0">Verified System Specifications</h3>
-                </div>
-                <span class="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[10px] font-bold uppercase tracking-widest text-zinc-400 font-heading">
-                    SLA &amp; COMPLIANCE READY
-                </span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-                <div class="flex items-start gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-white shrink-0">
-                        <i class="fas fa-layer-group text-xs"></i>
-                    </div>
-                    <div>
-                        <h4 class="text-xs font-bold text-white mb-1 font-heading">Decoupled API Architecture</h4>
-                        <p class="text-[11px] text-zinc-400 m-0 font-body leading-relaxed">Built with microservices and API-first principles for infinite scalability.</p>
-                    </div>
-                </div>
-
-                <div class="flex items-start gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-white shrink-0">
-                        <i class="fas fa-bolt text-xs"></i>
-                    </div>
-                    <div>
-                        <h4 class="text-xs font-bold text-white mb-1 font-heading">Zero-Downtime Deployment</h4>
-                        <p class="text-[11px] text-zinc-400 m-0 font-body leading-relaxed">Automated CI/CD pipelines ensuring high concurrency and 99.9% uptime.</p>
-                    </div>
-                </div>
-
-                <div class="flex items-start gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-white shrink-0">
-                        <i class="fas fa-shield-alt text-xs"></i>
-                    </div>
-                    <div>
-                        <h4 class="text-xs font-bold text-white mb-1 font-heading">SOC2 &amp; ISO Compliance</h4>
-                        <p class="text-[11px] text-zinc-400 m-0 font-body leading-relaxed">End-to-end data encryption, OAuth2 authentication, and regular security audits.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
     </div>
 </section>
 
-<!-- 2. SPECIALIZED SUBSERVICES -->
+<section class="bg-[#040914] py-14 border-b border-sky-400/15">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="border-l-2 border-sky-400 pl-5">
+                <h3 class="font-display text-base font-bold text-white mb-1.5">Decoupled API Architecture</h3>
+                <p class="text-zinc-400 text-sm leading-relaxed m-0">Modular, API-first backend foundations engineered for clean scaling and third-party integrations.</p>
+            </div>
+            <div class="border-l-2 border-sky-400/25 pl-5">
+                <h3 class="font-display text-base font-bold text-white mb-1.5">Zero-Downtime CI/CD</h3>
+                <p class="text-zinc-400 text-sm leading-relaxed m-0">Automated build checks and predictable staging-to-production deployment workflows.</p>
+            </div>
+            <div class="border-l-2 border-sky-400/25 pl-5">
+                <h3 class="font-display text-base font-bold text-white mb-1.5">Hardened Security</h3>
+                <p class="text-zinc-400 text-sm leading-relaxed m-0">Encrypted data pipelines, role-based access control, and thorough pre-release QA audits.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
 @if($service->subservices && $service->subservices->count() > 0)
-<section class="py-20 bg-transparent border-t border-zinc-900/60">
-    <div class="container mx-auto px-4">
-        <div class="text-center max-w-2xl mx-auto mb-14" data-aos="fade-up">
-            <span class="text-zinc-500 font-bold uppercase tracking-[0.2em] text-[10px] mb-3 block font-heading">Specialized Modules</span>
-            <h2 class="text-3xl md:text-4xl font-medium text-white font-serif-display">Solutions within {{ $service->service_name }}</h2>
+<section class="studio-surface-alt py-20 border-b border-sky-400/15">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-12">
+            <span class="studio-eyebrow">Specialized Modules</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white m-0">
+                Solutions within {{ $service->service_name }}
+            </h2>
         </div>
 
-        <div class="grid {{ $subGridClass }} gap-8">
+        <div class="grid {{ $subGridClass }} gap-6">
             @foreach($service->subservices as $index => $sub)
-            <div class="module-card group relative p-8 rounded-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden" data-aos="fade-up" data-aos-delay="{{ $index * 100 }}">
+            <div class="studio-card p-7 flex flex-col justify-between">
                 <div>
-                    <!-- Header Row -->
-                    <div class="flex items-center justify-between mb-6">
-                        <span class="text-xs font-bold uppercase tracking-widest text-zinc-500 font-heading">
-                            0{{ $index + 1 }}
-                        </span>
-                        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500 font-heading">MODULE</span>
+                    <div class="text-xs font-bold text-sky-400 tracking-wider uppercase mb-3">
+                        {{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }} &mdash; Module
                     </div>
-
-                    <!-- Title matching theme font family -->
-                    <h3 class="text-2xl font-serif-display font-medium text-white mb-3 tracking-tight leading-snug group-hover:text-zinc-100 transition-colors">{{ $sub->subservice_name }}</h3>
-                    <p class="text-zinc-400 text-xs md:text-sm leading-relaxed font-body mb-6">
-                        {{ $sub->description }}
-                    </p>
+                    <h3 class="font-display text-xl font-bold text-white mb-2.5">{{ $sub->subservice_name }}</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed mb-6">{{ $sub->description }}</p>
                 </div>
-
-                <!-- Footer status row -->
-                <div class="pt-4 border-t border-zinc-900/80 text-xs font-semibold text-zinc-500 flex items-center gap-2">
-                    <i class="fas fa-shield-alt text-[10px] text-zinc-400"></i> Production Ready
+                <div class="pt-4 border-t border-sky-400/15 flex items-center justify-between text-sm">
+                    <span class="text-xs font-medium text-zinc-500">Production Ready</span>
+                    <a href="{{ route('SubServicesFront.show', $sub->slug ?: $sub->id) }}" class="font-semibold text-white hover:text-sky-400 no-underline">
+                        View details <i class="fas fa-arrow-right text-xs ml-1"></i>
+                    </a>
                 </div>
             </div>
             @endforeach
@@ -228,30 +154,100 @@
 </section>
 @endif
 
-<!-- 3. RELATED SERVICES -->
-@if(isset($relatedServices) && $relatedServices->count() > 0)
-<section class="py-20 bg-transparent border-t border-zinc-900/60">
-    <div class="container mx-auto px-4">
-        <div class="flex justify-between items-end mb-12">
+@if(isset($projects) && $projects->count() > 0)
+<section class="bg-[#040914] py-20 border-b border-border-subtle">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-                <span class="text-zinc-500 font-bold uppercase tracking-[0.2em] text-[10px] mb-2 block font-heading">Explore Further</span>
-                <h2 class="text-2xl md:text-3xl font-medium text-white font-serif-display">Related Services</h2>
+                <span class="studio-eyebrow">Delivered Work</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-white m-0">
+                    Projects in {{ $service->service_name }} ({{ $projects->count() }})
+                </h2>
             </div>
-            <a href="{{ url('/services') }}" class="text-xs font-semibold text-zinc-400 hover:text-white transition-colors text-decoration-none">
-                View All <i class="fas fa-arrow-right ml-1 text-[10px]"></i>
-            </a>
+            <a href="{{ route('projects.index') }}" class="studio-btn-outline !py-2 !px-4 !text-xs">View Full Portfolio</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach($projects as $proj)
+                @php
+                    $imgSrc = $proj->image
+                        ? (\Illuminate\Support\Str::startsWith($proj->image, ['http://', 'https://']) ? $proj->image : asset('storage/' . $proj->image))
+                        : asset('images/hero-workstation.jpg');
+                    $techs = is_array($proj->technologies) ? array_slice($proj->technologies, 0, 3) : [];
+                    $appCount = is_array($proj->apps_data) ? count($proj->apps_data) : 0;
+                @endphp
+                <article class="group overflow-hidden rounded-xl border border-border-subtle bg-surface-card hover:border-primary/50 transition-all flex flex-col">
+                    <div class="relative h-56 w-full overflow-hidden bg-[#030712] border-b border-border-subtle p-3 flex items-center justify-center">
+                        @if ($appCount > 1)
+                            <span class="absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-primary-action px-3 py-1 font-mono text-[11px] font-semibold text-white">
+                                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">apps</span>
+                                <span>{{ $appCount }} Apps</span>
+                            </span>
+                        @endif
+                        <img src="{{ $imgSrc }}" alt="{{ $proj->title }}" loading="lazy"
+                             class="max-h-full max-w-full w-auto h-auto rounded-lg object-contain group-hover:scale-[1.03] transition-transform duration-300">
+                    </div>
+                    <div class="p-6 flex flex-col flex-1 justify-between space-y-4">
+                        <div class="space-y-2">
+                            <span class="inline-block rounded bg-primary-tint px-2.5 py-1 font-mono text-mono-sm text-on-primary-tint">
+                                {{ $proj->service->service_name ?? $service->service_name }}
+                            </span>
+                            <h3 class="font-title text-title-md text-on-surface group-hover:text-primary transition-colors">
+                                {{ $proj->title }}
+                            </h3>
+                            <p class="font-body text-body-sm text-text-secondary line-clamp-2">
+                                {{ $proj->short_description ?: \Illuminate\Support\Str::limit(strip_tags($proj->description), 110) }}
+                            </p>
+                        </div>
+                        <div class="space-y-3">
+                            @if (count($techs))
+                                <div class="flex flex-wrap gap-1.5">
+                                    @foreach ($techs as $t)
+                                        <span class="rounded border border-border-subtle bg-surface px-2.5 py-0.5 font-mono text-mono-sm text-text-secondary">{{ $t }}</span>
+                                    @endforeach
+                                </div>
+                            @endif
+                            <div class="pt-3 border-t border-border-subtle flex items-center justify-between">
+                                <a href="{{ route('projects.show', $proj->slug ?: $proj->id) }}"
+                                   class="inline-flex items-center gap-1.5 font-label text-label-md text-primary hover:text-on-surface transition-colors">
+                                    <span>View Project</span>
+                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                                </a>
+                                @if (!empty($proj->project_url))
+                                    <a href="{{ $proj->project_url }}" target="_blank" rel="noopener"
+                                       class="inline-flex items-center gap-1 font-mono text-mono-sm text-text-secondary hover:text-on-surface transition-colors">
+                                        <span>Live</span>
+                                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+@if(isset($relatedServices) && $relatedServices->count() > 0)
+<section class="bg-[#040914] py-20">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+        <div class="flex items-end justify-between gap-4 mb-10">
+            <div>
+                <span class="studio-eyebrow">Explore Further</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white m-0">Related Services</h2>
+            </div>
+            <a href="{{ url('/services') }}" class="studio-btn-outline !py-2 !px-4 !text-xs">View All</a>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             @foreach($relatedServices->take(3) as $rel)
-            <a href="{{ route('servicesFront.show', $rel->id) }}" class="pro-card p-6 rounded-xl text-decoration-none group block transition-all">
-                <div class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-zinc-900 border border-zinc-800 text-white mb-4 shrink-0 shadow-sm">
-                    <i class="{{ $rel->icon ?? 'fas fa-cube' }} text-xs"></i>
-                </div>
-                <h4 class="text-lg font-serif-display font-medium text-white mb-2 group-hover:text-zinc-200 transition-colors">{{ $rel->service_name }}</h4>
-                <p class="text-zinc-500 text-xs line-clamp-2 font-body mb-4">{{ $rel->description }}</p>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 group-hover:text-white transition-colors inline-flex items-center gap-1 font-heading">
-                    Learn More <i class="fas fa-arrow-right text-[8px]"></i>
+            <a href="{{ route('servicesFront.show', $rel->slug ?: $rel->id) }}" class="studio-card p-6 block no-underline group">
+                <h4 class="font-display text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">{{ $rel->service_name }}</h4>
+                <p class="text-zinc-400 text-sm line-clamp-2 mb-4">{{ $rel->description }}</p>
+                <span class="text-xs font-semibold text-white inline-flex items-center gap-1.5">
+                    Explore <i class="fas fa-arrow-right text-[10px]"></i>
                 </span>
             </a>
             @endforeach

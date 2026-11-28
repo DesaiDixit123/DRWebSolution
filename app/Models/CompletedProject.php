@@ -19,6 +19,8 @@ class CompletedProject extends Model
         'project_url',
         'github_url',
         'image',
+        'gallery_images',
+        'apps_data',
         'video',
         'short_description',
         'description',
@@ -28,6 +30,8 @@ class CompletedProject extends Model
 
     protected $casts = [
         'technologies' => 'array',
+        'gallery_images' => 'array',
+        'apps_data' => 'array',
     ];
 
     public function service()

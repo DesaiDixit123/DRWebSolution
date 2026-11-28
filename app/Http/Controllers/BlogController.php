@@ -119,39 +119,39 @@ class BlogController extends Controller
 
     public function frontendIndex()
     {
-        // Auto-seed default blogs if database is empty
+        // Only seed real DnrCodex articles if database is completely empty
         if (Blog::count() === 0) {
             $defaults = [
                 [
-                    'title' => 'Designing Premium Dark Mode Interfaces',
-                    'slug' => 'designing-premium-dark-mode-interfaces',
-                    'content' => '<p>Creating a beautiful dark mode UI goes beyond simply converting white backgrounds to black. It requires a curated balance of contrast, color hierarchy, and subtle glows. In this guide, we dive into how to choose semantic background colors, manage text contrast ratios, and use modern CSS techniques like glassmorphism to create a premium, state-of-the-art aesthetic.</p><p>First, avoid pure black (#000000) for large background areas. Instead, use soft, rich off-blacks like zinc dark tones (#09090b or #121214) which reduce eye strain and give a much cleaner feel. Use thin, semi-transparent borders to separate components, and use gradient highlights to direct user attention to active calls-to-action.</p>',
-                    'image' => 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=800&q=80',
+                    'title' => 'Building a 3-App Ride-Booking Ecosystem with Flutter: Lessons from BamBam Cabs',
+                    'slug' => 'building-3-app-ride-booking-ecosystem-bambam-cabs',
+                    'content' => '<p>Shipping a single mobile app is straightforward; orchestrating three synchronized production apps — User, Partner, and Driver — under one reliable backend is where real engineering discipline matters. For BamBam Cabs, DnrCodex designed a unified Flutter &amp; REST API architecture that handles city-to-city bookings, vendor fleet assignment, and live driver trip states without race conditions.</p><p>By sharing core UI components, authentication layers, and real-time notification pipelines across all three apps, we reduced maintenance overhead while keeping each role\'s interface fast, focused, and easy to use on everyday Android devices.</p>',
+                    'image' => 'https://res.cloudinary.com/dvappeqip/image/upload/v1795760022/Project-Portfolio/flutter/bambam_user_1.png',
                     'status' => true,
-                    'seo_title' => 'Designing Premium Dark Mode Interfaces',
-                    'seo_description' => 'A guide to building dark mode UIs with perfect contrast and hierarchy.',
+                    'seo_title' => 'Building a 3-App Ride-Booking Ecosystem with Flutter | DnrCodex',
+                    'seo_description' => 'How DnrCodex engineered the BamBam Cabs User, Partner, and Driver Flutter apps.',
                     'created_by' => 1,
                 ],
                 [
-                    'title' => 'Why Application Speed is Your Key Feature',
-                    'slug' => 'why-application-speed-is-your-key-feature',
-                    'content' => '<p>Page load speed is not just a technical metric — it is directly tied to user conversion and retention. Modern web users expect instant response times. Every 100ms of latency can cost up to 1% in user engagement. In this article, we explore optimization strategies including Redis caching, image lazy-loading, database query optimization, and client-side bundle reduction.</p><p>We will also look at how server-side rendering (SSR) frameworks and asset bundling tools can be leveraged to deliver static assets within milliseconds, keeping your user experience feeling smooth and responsive.</p>',
-                    'image' => 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80',
+                    'title' => 'Real-Time Messaging & HD Calling in Flutter: Inside ChatNest Mobile App',
+                    'slug' => 'real-time-messaging-hd-calling-flutter-chatnest',
+                    'content' => '<p>Modern communication apps are judged within seconds by message delivery speed, call stability, and battery efficiency. While building ChatNest Mobile App, our team focused on low-latency socket messaging, reliable push notifications when apps are backgrounded, and clean OTP-based onboarding.</p><p>We paired an optimized Flutter frontend with scalable backend APIs so 1-to-1 chats, group conversations, and HD audio/video calls stay responsive even on fluctuating mobile networks.</p>',
+                    'image' => 'https://res.cloudinary.com/dvappeqip/image/upload/v1795760016/Project-Portfolio/flutter/chatnest_1.jpg',
                     'status' => true,
-                    'seo_title' => 'Why Application Speed is Your Key Feature',
-                    'seo_description' => 'Learn how page performance affects user conversion and how to optimize it.',
-                    'created_by' => 2,
+                    'seo_title' => 'Real-Time Messaging & HD Calling in Flutter | DnrCodex',
+                    'seo_description' => 'Engineering architecture behind ChatNest Mobile App built by DnrCodex.',
+                    'created_by' => 1,
                 ],
                 [
-                    'title' => 'Architecture Patterns for Scalable Laravel Apps',
-                    'slug' => 'architecture-patterns-for-scalable-laravel-apps',
-                    'content' => '<p>As application traffic grows, monolith codebases can become difficult to maintain and scale. In this deep dive, we explore architectural patterns to keep Laravel code clean, testable, and highly performant. We discuss the Repository Pattern, Service Layers, Job Queues, and Horizontal Scaling techniques.</p><p>Learn how to decouple database queries from controllers, distribute heavy workloads to background queues, and setup load balancers to distribute traffic across multiple nodes.</p>',
-                    'image' => 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80',
+                    'title' => 'Multilingual Digital Media at Scale: How We Engineered Khushi Times',
+                    'slug' => 'multilingual-digital-media-flutter-khushi-times',
+                    'content' => '<p>Publishing breaking news in Gujarati, Hindi, and English alongside video highlights and a Daily E-Paper requires careful typography, caching, and fast image delivery. For Khushi Times, DnrCodex built a clean Flutter reader experience with OTP sign-in, category-based feeds, and smooth E-Paper viewing.</p><p>Caching frequent headlines and optimizing media payloads cut load times dramatically, allowing readers to switch languages and browse daily editions effortlessly.</p>',
+                    'image' => 'https://res.cloudinary.com/dvappeqip/image/upload/v1795760017/Project-Portfolio/flutter/khushitimes_1.png',
                     'status' => true,
-                    'seo_title' => 'Architecture Patterns for Scalable Laravel Apps',
-                    'seo_description' => 'Modern architectural design patterns for enterprise Laravel systems.',
-                    'created_by' => 3,
-                ]
+                    'seo_title' => 'Multilingual News & E-Paper App Engineering | DnrCodex',
+                    'seo_description' => 'How DnrCodex engineered the Khushi Times multilingual Flutter news app.',
+                    'created_by' => 1,
+                ],
             ];
 
             foreach ($defaults as $data) {
@@ -163,10 +163,18 @@ class BlogController extends Controller
         return view('insights', compact('blogs'));
     }
 
-    public function frontendShow($id)
+    public function frontendShow($slug)
     {
-        $blog = Blog::findOrFail($id);
-        $others = Blog::where('status', true)->where('id', '!=', $id)->latest()->limit(3)->get();
+        if (ctype_digit((string) $slug)) {
+            $byId = Blog::findOrFail($slug);
+            if (!empty($byId->slug)) {
+                return redirect()->route('insights.show', $byId->slug, 301);
+            }
+            $blog = $byId;
+        } else {
+            $blog = Blog::where('slug', $slug)->firstOrFail();
+        }
+        $others = Blog::where('status', true)->where('id', '!=', $blog->id)->latest()->limit(3)->get();
         return view('insights_show', compact('blog', 'others'));
     }
 }
